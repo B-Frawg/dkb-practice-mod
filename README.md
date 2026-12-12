@@ -25,17 +25,14 @@ Check it's running: hold R3 during gameplay. The game's rumble should go quiet, 
 Turn it off: delete subsdk0, or create the file sdmc:/kaihen/layeredfs/disabled.
 
 CONTROLS - click the right stick in and keep holding it (R3), then press:
-  D-pad Left   save DK's position in the current slot (remembers which layer it was in)
-  D-pad Right  load the current slot's position (only in the layer you saved in)
-  A            reload the current slot's layer and put DK back at its position
-               (enemies, objects and breakables reset; DK is placed about a second
-               after the layer starts; works from any layer)
-  D-pad Down   reset scene (reload the current layer from its start)
-  D-pad Up     warp to the next layer (two buzzes if you're already at the last one)
-  Minus        warp to the previous layer (two buzzes if you're already at the first one)
-  L            fill Bananergy to full (also tops it up during a Bananza)
-  ZR / ZL      next / previous save slot (5 slots). The controller buzzes once per slot
-               number: 3 short buzzes = slot 3. You start on slot 1.
+  - D-pad Left: save DK's position in the current slot (remembers which layer it was in)
+  - D-pad Right: load the current slot's position (only in the layer you saved in)
+  - A: reload the current slot's layer and put DK back at its position (enemies, objects and breakables reset; DK is placed about a second after the layer starts; works from any layer)
+  - D-pad Down: reset scene (reload the current layer from its start)
+  - D-pad Up: warp to the next layer (two buzzes if you're already at the last one)
+  - Minus: warp to the previous layer (two buzzes if you're already at the first one)
+  - L: fill Bananergy to full (also tops it up during a Bananza)
+  - ZR / ZL: next / previous save slot (5 slots). The controller buzzes once per slot number: 3 short buzzes = slot 3. You start on slot 1.
 
 While R3 is held, the game doesn't see R3, the D-pad, A, L, ZL, ZR or Minus.
 If you tap R3 without using a combo, the game still gets the R3 press when you let go.

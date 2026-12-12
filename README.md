@@ -6,8 +6,8 @@ On any other game version the mod does nothing.
 The mod is a single file (subsdk0).
 
 ## Emulator
-	1. In your emulator's game list, right-click Donkey Kong Bananza and choose "Open Mod Data Location".
-	2. Copy the "DKB Practice Mod" folder from the zip's Emulator folder into the folder that opens.
+1. In your emulator's game list, right-click Donkey Kong Bananza and choose "Open Mod Data Location".
+2. Copy the "practone" folder from the zip's Emulator folder into the folder that opens.
 
 ## Console (kaiHEN on firmware 23.0.1)
 Before you start:
@@ -23,7 +23,7 @@ Check it's running: hold R3 during gameplay. The game's rumble should go quiet, 
 (before saving anything) should give two buzzes.
 Turn it off: delete subsdk0, or create the file sdmc:/kaihen/layeredfs/disabled.
 
-# Controls 
+## Controls 
 First, click the right stick in and keep holding it (R3), then press:
 
 
@@ -46,8 +46,11 @@ One long buzz = the action worked. Two buzzes = it didn't (for example, loading 
 slot, or loading a position saved in a different layer). The game's own rumble is muted
 while R3 is held.
 
-## Layer Order (the game's own order; Up/Minus step through it and stop at the ends)
+## Layer Order
+The game's own order; Up/Minus step through it and stop at the ends. Layer order is as follows:
+
   Ingot Isle, Ingot Isle Cave-In, Lagoon, Hilltop, Canyon, The Divide, Freezer, Forest,
   The Junction, Resort, Tempest, Landfill, Racing, Radiance, Groove, Feast, Forbidden,
   Planet Core, Banandium Root Tower, then New Donk City and DK Island.
+
 In a challenge stage, Up/Minus count from the layer that stage belongs to.

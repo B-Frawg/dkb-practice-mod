@@ -1,4 +1,4 @@
-DKB Practice Mod
+practone
 ==============================
 
 For Donkey Kong Bananza, game build ID E25C90C1C136638885659FD55BF8A03B3403489D. Works on Lichii, Eglantine and a Switch 2 running kaiHEN.
@@ -47,3 +47,5 @@ LAYER ORDER (the game's own order; Up/Minus step through it and stop at the ends
   The Junction, Resort, Tempest, Landfill, Racing, Radiance, Groove, Feast, Forbidden,
   Planet Core, Banandium Root Tower, then New Donk City and DK Island.
 In a challenge stage, Up/Minus count from the layer that stage belongs to.
+
+AI assisted, not fully vibecoded.

@@ -7,8 +7,9 @@ On any other game version the mod does nothing.
 The mod is a single file (subsdk0).
 
 EMULATOR
-	-In your emulator's game list, right-click Donkey Kong Bananza and choose "Open Mod Data Location"
-	-Copy the "practone" folder from the zip's Emulator folder into the folder that opens
+
+- In your emulator's game list, right-click Donkey Kong Bananza and choose "Open Mod Data Location"
+- Copy the "practone" folder from the zip's Emulator folder into the folder that opens
 
 CONSOLE (kaiHEN on firmware 23.0.1)
 Before you start:

@@ -76,6 +76,13 @@ constexpr uintptr_t kDkVelocity = 0x404;
 constexpr uintptr_t kDkBaseMtx = 0x3a0;
 constexpr uintptr_t kDkBaseMtxGetter = 0x1414350;
 constexpr uintptr_t kDkRigReset = 0x778a14;
+constexpr uintptr_t kLayoutHolderVtable = 0x239f0d8;
+constexpr uintptr_t kStuffShopVtable = 0x22e9800;
+constexpr uintptr_t kStyleShopVtable = 0x22f9930;
+constexpr uintptr_t kStuffItemVtable = 0x22d9f20;
+constexpr uintptr_t kStyleItemVtable = 0x22da748;
+constexpr uintptr_t kElephantStyleVtable = 0x238caa0;
+constexpr uintptr_t kTrunkRebuild = 0x140f14c;
 struct Sig { uintptr_t off; uint32_t word; };
 constexpr Sig kSigs[] = {
     {0x14fdd8c, 0xf9401c00},
@@ -127,6 +134,29 @@ constexpr Sig kSigs[] = {
     {0x61c120, 0xb9400808},
     {0x61c13c, 0xf9400100},
     {0x2f3f28, 0xf940b674},
+    {0x2055bc, 0x9100a276},
+    {0x2055c0, 0x52800182},
+    {0x2ea7c, 0xf9407408},
+    {0x2ea80, 0xf9403514},
+    {0x20b2ec, 0xf9005a78},
+    {0x20b334, 0xf9005e78},
+    {0x20d208, 0xf9009e60},
+    {0x20e8b4, 0xf9009e60},
+    {0x20f830, 0xf9004b73},
+    {0x20fd68, 0xf9004b93},
+    {0x355160, 0xf9409108},
+    {0x355164, 0xf9402908},
+    {0x355200, 0xb9401d09},
+    {0x355204, 0x7100113f},
+    {0x35520c, 0xf9401900},
+    {0x1437038, 0xf9400008},
+    {0x140c9c0, 0xf9401408},
+    {0x140f254, 0xb9401008},
+    {0x140f260, 0x2941240a},
+    {0x140f26c, 0x1a89a7e9},
+    {0x140f270, 0x2901a009},
+    {0x140f14c, 0xb9402008},
+    {0x140f278, 0xb9401000},
     {0x2f3f2c, 0xb9400a88},
 };
 const char* const kLayers[] = {
@@ -674,7 +704,11 @@ bool fly_tick(uintptr_t self) {
     return true;
 }
 
-enum Action { kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly };
+enum Action { kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly, kShops, kTrunk };
+
+volatile bool g_free_shops = true;
+volatile bool g_shops_dirty = true;
+volatile bool g_trunk_inf;
 
 void run_action(int a) {
     refresh_scene_from_dk();
@@ -754,6 +788,17 @@ void run_action(int a) {
         if (!current_dk()) break;
         g_fly_req = g_fly.on ? 2 : 1;
         return;
+    case kShops:
+        g_free_shops = !g_free_shops;
+        g_shops_dirty = true;
+        if (g_free_shops) rumble(true);
+        else rumble_count(1);
+        return;
+    case kTrunk:
+        g_trunk_inf = !g_trunk_inf;
+        if (g_trunk_inf) rumble(true);
+        else rumble_count(1);
+        return;
     case kNextSlot:
     case kPrevSlot:
         g_slot = (g_slot + (a == kNextSlot ? 1 : kSlots - 1)) % kSlots;
@@ -795,12 +840,12 @@ void restore_tick() {
 }
 
 enum : uint64_t {
-    kA = 1ull << 0, kX = 1ull << 2, kRS = 1ull << 5, kL = 1ull << 6, kR = 1ull << 7,
+    kA = 1ull << 0, kB = 1ull << 1, kX = 1ull << 2, kY = 1ull << 3, kRS = 1ull << 5, kL = 1ull << 6, kR = 1ull << 7,
     kZL = 1ull << 8, kZR = 1ull << 9, kMinus = 1ull << 11,
     kLeft = 1ull << 12, kUp = 1ull << 13, kRight = 1ull << 14, kDown = 1ull << 15,
 };
 constexpr uint64_t kModifier = kRS;
-constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kX | kZL | kZR;
+constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kX | kY | kB | kZL | kZR;
 constexpr uint64_t kFlyButtons = kZL | kZR | kR;
 constexpr int kStateSize = 0x28;
 
@@ -873,6 +918,8 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (pressed & kZL)    run_action(kPrevSlot);
     if (pressed & kL)     run_action(kFill);
     if (pressed & kX)     run_action(kFly);
+    if (pressed & kY)     run_action(kShops);
+    if (pressed & kB)     run_action(kTrunk);
 }
 
 #define NPAD_HOOK(idx, fn)                                     \
@@ -932,7 +979,180 @@ void install() {
 
 }
 
+namespace {
+struct PriceRef { const char* name; int32_t cost; };
+const PriceRef kKnownPrices[] = {
+    {"AdrenalineBottle", 500}, {"BananamondMap", 1000}, {"FossilMap", 300}, {"FossilRareMap", 1000},
+    {"FossilSuperMap", 3000}, {"LifeBottle", 1000}, {"ReturnBaloon", 50}, {"ReturnBaloon10", 50},
+};
+constexpr int kCostSlots = 512;
+struct CostSave { uintptr_t a; int32_t v; uint32_t gen; };
+CostSave g_cost_save[kCostSlots];
+int g_cost_saves;
+uint32_t g_shop_gen;
+int g_cost_off = -1;
+uint32_t g_shop_tick;
+
+bool name_is(uintptr_t s, const char* n) {
+    for (int i = 0; i < 0x7f; i++) {
+        char c = rd<char>(s + i);
+        if (c != n[i]) return false;
+        if (!c) return true;
+    }
+    return false;
+}
+
+uintptr_t shop_table(uintptr_t dk, bool style, int& n, uintptr_t& arr) {
+    uintptr_t si = rd<uintptr_t>(dk + 0x108);
+    if (!readable(si, 0x70)) return 0;
+    uintptr_t h = rd<uintptr_t>(si + 0x68);
+    if (!readable(h, 0x18) || rd<uint32_t>(h + 0x8) <= 12) return 0;
+    uintptr_t objs = rd<uintptr_t>(h + 0x10);
+    if (!readable(objs + 12 * 8, 8)) return 0;
+    uintptr_t lh = rd<uintptr_t>(objs + 12 * 8);
+    if (!readable(lh, 0xc0) || rd<uintptr_t>(lh) != g_main + game::kLayoutHolderVtable) return 0;
+    uintptr_t ui = rd<uintptr_t>(lh + (style ? 0xb8 : 0xb0));
+    if (!readable(ui, 0x140) || rd<uintptr_t>(ui) != g_main + (style ? game::kStyleShopVtable : game::kStuffShopVtable)) return 0;
+    uintptr_t t = rd<uintptr_t>(ui + 0x138);
+    if (!readable(t, 0x18)) return 0;
+    n = rd<int32_t>(t + 0x8);
+    arr = rd<uintptr_t>(t + 0x10);
+    if (n <= 0 || n > 400 || !readable(arr, n * 8)) return 0;
+    return t;
+}
+
+uintptr_t shop_item(uintptr_t arr, int i, bool style, uintptr_t& rec) {
+    rec = rd<uintptr_t>(arr + i * 8);
+    if (!readable(rec, 0x98)) return 0;
+    uintptr_t e = rd<uintptr_t>(rec + 0x90);
+    if (!readable(e, 0x48) || rd<uintptr_t>(e) != g_main + (style ? game::kStyleItemVtable : game::kStuffItemVtable)) return 0;
+    return e;
+}
+
+void calibrate_costs(uintptr_t dk) {
+    int n; uintptr_t arr;
+    if (!shop_table(dk, false, n, arr)) return;
+    uint32_t mask = 0xffffff;
+    int matched = 0;
+    for (int i = 0; i < n; i++) {
+        uintptr_t rec, e = shop_item(arr, i, false, rec);
+        if (!e) continue;
+        for (const PriceRef& k : kKnownPrices) {
+            if (!name_is(rec + 0xc, k.name)) continue;
+            uintptr_t p = rd<uintptr_t>(e + 0x30);
+            if (!readable(p, 0x60)) return;
+            uint32_t m = 0;
+            for (int j = 0; j < 24; j++)
+                if (rd<int32_t>(p + j * 4) == k.cost) m |= 1u << j;
+            mask &= m;
+            matched++;
+        }
+    }
+    if (matched < 4 || !mask || (mask & (mask - 1))) return;
+    g_cost_off = __builtin_ctz(mask) * 4;
+}
+
+int cost_find(uintptr_t a) {
+    for (int i = 0; i < g_cost_saves; i++)
+        if (g_cost_save[i].a == a) return i;
+    return -1;
+}
+
+void cost_apply(uintptr_t a) {
+    if (!readable(a, 4)) return;
+    int32_t v = rd<int32_t>(a);
+    int i = cost_find(a);
+    if (g_free_shops) {
+        if (v != 0) {
+            if (i < 0) {
+                if (g_cost_saves >= kCostSlots || !writable(a)) return;
+                i = g_cost_saves++;
+                g_cost_save[i].a = a;
+            }
+            g_cost_save[i].v = v;
+            *reinterpret_cast<volatile int32_t*>(a) = 0;
+        }
+        if (i >= 0) g_cost_save[i].gen = g_shop_gen;
+    } else if (i >= 0) {
+        if (v == 0) *reinterpret_cast<volatile int32_t*>(a) = g_cost_save[i].v;
+        g_cost_save[i] = g_cost_save[--g_cost_saves];
+    }
+}
+
+bool shops_apply(uintptr_t dk) {
+    if (g_cost_off < 0) calibrate_costs(dk);
+    if (g_cost_off < 0) return false;
+    g_shop_gen++;
+    int walked = 0;
+    for (int st = 0; st < 2; st++) {
+        bool style = st == 1;
+        int n; uintptr_t arr;
+        if (!shop_table(dk, style, n, arr)) continue;
+        walked++;
+        for (int i = 0; i < n; i++) {
+            uintptr_t rec, e = shop_item(arr, i, style, rec);
+            if (!e) continue;
+            for (int k = 0; k < (style ? 3 : 1); k++) {
+                uintptr_t p = rd<uintptr_t>(e + 0x30 + k * 8);
+                if (readable(p, 0x60)) cost_apply(p + g_cost_off);
+            }
+        }
+    }
+    if (!walked) return false;
+    if (!g_free_shops) { g_cost_saves = 0; return true; }
+    for (int i = 0; i < g_cost_saves;)
+        if (g_cost_save[i].gen != g_shop_gen) g_cost_save[i] = g_cost_save[--g_cost_saves];
+        else i++;
+    return true;
+}
+
+struct Trunk { uintptr_t q; int32_t count; };
+Trunk g_trunk;
+
+uintptr_t trunk_queue(uintptr_t dk) {
+    uintptr_t pc = rd<uintptr_t>(dk + 0x120);
+    if (!readable(pc, 0x58)) return 0;
+    uintptr_t sm = rd<uintptr_t>(pc + 0x50);
+    if (!readable(sm, 0x38) || rd<int32_t>(sm + 0x1c) != 4) return 0;
+    uintptr_t list = rd<uintptr_t>(sm + 0x30);
+    if (!readable(list, 8)) return 0;
+    uintptr_t styles = rd<uintptr_t>(list);
+    if (!readable(styles + 4 * 8, 8)) return 0;
+    uintptr_t es = rd<uintptr_t>(styles + 4 * 8);
+    if (!readable(es, 0x38) || rd<uintptr_t>(es) != g_main + game::kElephantStyleVtable) return 0;
+    uintptr_t q = rd<uintptr_t>(es + 0x28);
+    if (!readable(q, 0x38)) return 0;
+    int32_t cap = rd<int32_t>(q + 0x8), head = rd<int32_t>(q + 0xc), count = rd<int32_t>(q + 0x10);
+    if (cap <= 0 || cap > 64 || head < 0 || head >= cap || count < 0 || count > cap) return 0;
+    if (!readable(rd<uintptr_t>(q), cap * 8) || !writable(q + 0xc)) return 0;
+    return q;
+}
+
+void trunk_tick(uintptr_t dk) {
+    uintptr_t q = g_trunk_inf ? trunk_queue(dk) : 0;
+    if (!q) { g_trunk.q = 0; return; }
+    int32_t count = rd<int32_t>(q + 0x10);
+    if (q != g_trunk.q) { g_trunk = {q, count}; return; }
+    int32_t lost = g_trunk.count - count;
+    if (lost <= 0 || lost > 2) { g_trunk.count = count; return; }
+    int32_t cap = rd<int32_t>(q + 0x8), head = rd<int32_t>(q + 0xc);
+    for (int i = 0; i < lost; i++) head = head == 0 ? cap - 1 : head - 1;
+    *reinterpret_cast<volatile int32_t*>(q + 0xc) = head;
+    *reinterpret_cast<volatile int32_t*>(q + 0x10) = count + lost;
+    reinterpret_cast<void (*)(uintptr_t)>(g_main + game::kTrunkRebuild)(q);
+}
+
+void shops_tick(uintptr_t dk) {
+    if (!g_shops_dirty && ++g_shop_tick < 60) return;
+    g_shop_tick = 0;
+    if (!g_free_shops && !g_cost_saves) { g_shops_dirty = false; return; }
+    if (!readable(dk, 0x110)) return;
+    if (shops_apply(dk)) g_shops_dirty = false;
+}
+}
+
 extern "C" HIDDEN void dk_movement_hook(uintptr_t self) {
+    if (g_version_ok) { shops_tick(self); trunk_tick(self); }
     if (g_version_ok && fly_tick(self)) return;
     reinterpret_cast<void (*)(uintptr_t)>(g_dk_orig_58)(self);
 }

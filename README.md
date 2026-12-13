@@ -3,29 +3,27 @@
 This mod is for Donkey Kong Bananza, game build ID E25C90C1C136638885659FD55BF8A03B3403489D. Works on Lichii, Eglantine and a Switch 2 running kaiHEN.
 On any other game version the mod does nothing.
 
-The mod is a single file (subsdk0).
+The mod is a single file (`subsdk0`).
 
 ## Emulator
-	1. In your emulator's game list, right-click Donkey Kong Bananza and choose "Open Mod Data Location".
-	2. Copy the "practone" folder from the zip's Emulator folder into the folder that opens.
+1. In your emulator's game list, right-click Donkey Kong Bananza and choose "Open Mod Data Location".
+2. Copy the "practone" folder from the zip's Emulator folder into the folder that opens.
 
 ## Console (kaiHEN on firmware 23.0.1)
-Before you start:
-	1. Back up your DKB save if you have a way to (layer warps can leave odd states that autosave).
-Install:
-  1. Copy the "kaihen" folder from "Console (kaiHEN SD card)" to the root of the SD card, so the
-     file ends up at
-       sdmc:/kaihen/contents/040074A01BF12000/exefs/subsdk0
-  2. Start kaiHEN, then DKB.
-  3. After the first launch, open sdmc:/kaihen/layeredfs/status.txt. It names the folder kaiHEN
-     uses for DKB. If it isn't 040074A01BF12000, move the exefs folder into the folder it names.
-Check it's running: hold R3 during gameplay. The game's rumble should go quiet, and R3+Right
-(before saving anything) should give two buzzes.
-Turn it off: delete subsdk0, or create the file sdmc:/kaihen/layeredfs/disabled.
+**Before you start:**
+1. Back up your DKB save if you have a way to (layer warps can leave odd states that autosave).
 
-# Controls 
+**Install:**
+1. Copy the "kaihen" folder from "Console (kaiHEN SD card)" to the root of the SD card, so the file ends up at `sdmc:/kaihen/contents/040074A01BF12000/exefs/subsdk0`
+2. Start kaiHEN, then DKB.
+3. After the first launch, open `sdmc:/kaihen/layeredfs/status.txt`. It names the folder kaiHEN uses for DKB. If it isn't `040074A01BF12000`, move the exefs folder into the folder it names.
+
+**Check it's running:** hold R3 during gameplay. The game's rumble should go quiet, and R3+Right (before saving anything) should give two buzzes.
+
+**Turn it off:** delete `subsdk0`, or create the file `sdmc:/kaihen/layeredfs/disabled`.
+
+## Controls
 First, click the right stick in and keep holding it (R3), then press:
-
 
 | Button | Action |
 | --- | --- |
@@ -54,12 +52,11 @@ If you tap R3 without using a combo, the game still gets the R3 press when you l
 The game doesn't see ZR, ZL or R while levitating.
 
 ## Rumble
-One long buzz = the action worked. Two buzzes = it didn't (for example, loading an empty
-slot, or loading a position saved in a different layer). The game's own rumble is muted
-while R3 is held.
+One long buzz = the action worked. Two buzzes = it didn't (for example, loading an empty slot, or loading a position saved in a different layer). The game's own rumble is muted while R3 is held.
 
-## Layer Order (the game's own order; Up/Minus step through it and stop at the ends)
-  Ingot Isle, Ingot Isle Cave-In, Lagoon, Hilltop, Canyon, The Divide, Freezer, Forest,
-  The Junction, Resort, Tempest, Landfill, Racing, Radiance, Groove, Feast, Forbidden,
-  Planet Core, Banandium Root Tower, then New Donk City and DK Island.
+## Layer Order
+The game's own order. Up/Minus step through it and stop at the ends.
+
+Ingot Isle, Ingot Isle Cave-In, Lagoon, Hilltop, Canyon, The Divide, Freezer, Forest, The Junction, Resort, Tempest, Landfill, Racing, Radiance, Groove, Feast, Forbidden, Planet Core, Banandium Root Tower, then New Donk City and DK Island.
+
 In a challenge stage, Up/Minus count from the layer that stage belongs to.

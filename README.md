@@ -32,6 +32,7 @@ First, click the right stick in and keep holding it (R3), then press:
 | D-pad Left | save DK's position in the current slot (remembers which layer it was in) |
 | D-pad Right | load the current slot's position (only in the layer you saved in) |
 | A | reload the current slot's layer and put DK back at its position (enemies, objects and breakables reset; DK is placed about a second after the layer starts; works from any layer) |
+| X | Activate levitation |
 | D-pad Down | reset scene (reload the current layer from its start) |
 | D-pad Up | warp to the next layer (two buzzes if you're already at the last one) |
 | Minus | warp to the previous layer (two buzzes if you're already at the first one) |

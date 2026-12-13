@@ -30,8 +30,10 @@ HIDDEN uintptr_t g_dk_seen;
 HIDDEN volatile uint64_t g_dk_calls;
 HIDDEN uintptr_t g_dk_orig_58;
 HIDDEN uintptr_t g_dk_orig_60;
+HIDDEN uintptr_t g_model_orig_60;
 void dk_vt_thunk_58();
 void dk_vt_thunk_60();
+void model_vt_thunk_60();
 }
 
 extern "C" HIDDEN void* memset(void* d, int c, size_t n) {
@@ -61,6 +63,26 @@ constexpr uintptr_t kDkSlot58Orig = 0x235900;
 constexpr uintptr_t kDkSlot60Orig = 0x2f3e4c;
 constexpr uintptr_t kSceneInfoGetter = 0x308eb0;
 constexpr uintptr_t kFillBananergy = 0x1509ef0;
+constexpr uintptr_t kIslandScenarioAfterClear = 0x150dd30;
+constexpr uintptr_t kSetGameDataInt = 0x1811028;
+constexpr uint32_t kKeyNextScenario = 0x927f5fa6;
+constexpr uintptr_t kActorResetPosition = 0x5fbeb0;
+constexpr uintptr_t kDkCameraIfaceVtable = 0x238d458;
+constexpr uintptr_t kCameraDirectorGetter = 0x45e8d4;
+constexpr uintptr_t kGotPoseSetTrans = 0x2470df0;
+constexpr uintptr_t kGotPoseUpdateMtx = 0x2470e58;
+constexpr uintptr_t kPoseSetTransSimple = 0x18c6524;
+constexpr uintptr_t kDkVelocity = 0x404;
+constexpr uintptr_t kDkBaseMtx = 0x3a0;
+constexpr uintptr_t kDkBaseMtxGetter = 0x1414350;
+constexpr uintptr_t kDkRigReset = 0x778a14;
+constexpr uintptr_t kLayoutHolderVtable = 0x239f0d8;
+constexpr uintptr_t kStuffShopVtable = 0x22e9800;
+constexpr uintptr_t kStyleShopVtable = 0x22f9930;
+constexpr uintptr_t kStuffItemVtable = 0x22d9f20;
+constexpr uintptr_t kStyleItemVtable = 0x22da748;
+constexpr uintptr_t kElephantStyleVtable = 0x238caa0;
+constexpr uintptr_t kTrunkRebuild = 0x140f14c;
 struct Sig { uintptr_t off; uint32_t word; };
 constexpr Sig kSigs[] = {
     {0x14fdd8c, 0xf9401c00},
@@ -71,6 +93,71 @@ constexpr Sig kSigs[] = {
     {0x1509f18, 0xbd4ea500},
     {0x1515198, 0xbd40e001},
     {0x15151a0, 0x39039008},
+    {0x14fdde0, 0xb90022c1},
+    {0x14fdde4, 0x528bf4c2},
+    {0x14fddec, 0x72b24fe2},
+    {0x1ecde8, 0x528000a0},
+    {0x150dd40, 0xf9400400},
+    {0x150dd44, 0x529e8882},
+    {0x150dd50, 0x72a08a42},
+    {0x1811028, 0x34000822},
+    {0x5fbeb0, 0xd503237f},
+    {0x22afc4, 0xf9403108},
+    {0x778a34, 0xf9403268},
+    {0x778a4c, 0x91008102},
+    {0x45e8d4, 0xf9406c08},
+    {0x45e8d8, 0xf9400900},
+    {0x1857fc0, 0xf9401008},
+    {0x1857fc4, 0xf9400508},
+    {0x1857f3c, 0x91011100},
+    {0x1857e7c, 0x9100e100},
+    {0x36fca0, 0xb9400c08},
+    {0x36fccc, 0xf9400a69},
+    {0x36fcd4, 0x3940c2c9},
+    {0x36fce0, 0x7100491f},
+    {0x36fce4, 0x3940c6c9},
+    {0x36fcf4, 0x79003edf},
+    {0x5fbed0, 0xf9404909},
+    {0x5fbed4, 0xf946f94a},
+    {0x5fbf28, 0xf9401d08},
+    {0x5fbf2c, 0xf9472d29},
+    {0x5fbf50, 0xbd006412},
+    {0x5fbf5c, 0xbd005411},
+    {0x5fbfdc, 0xbd007400},
+    {0x5fbf98, 0xbd004c03},
+    {0x5fbfd4, 0xbd004802},
+    {0x1414350, 0x910e8000},
+    {0x1989c4, 0x910e8001},
+    {0x1989c8, 0x91101002},
+    {0x778a30, 0xf9413c00},
+    {0x778a54, 0xf9412673},
+    {0x61c120, 0xb9400808},
+    {0x61c13c, 0xf9400100},
+    {0x2f3f28, 0xf940b674},
+    {0x2055bc, 0x9100a276},
+    {0x2055c0, 0x52800182},
+    {0x2ea7c, 0xf9407408},
+    {0x2ea80, 0xf9403514},
+    {0x20b2ec, 0xf9005a78},
+    {0x20b334, 0xf9005e78},
+    {0x20d208, 0xf9009e60},
+    {0x20e8b4, 0xf9009e60},
+    {0x20f830, 0xf9004b73},
+    {0x20fd68, 0xf9004b93},
+    {0x355160, 0xf9409108},
+    {0x355164, 0xf9402908},
+    {0x355200, 0xb9401d09},
+    {0x355204, 0x7100113f},
+    {0x35520c, 0xf9401900},
+    {0x1437038, 0xf9400008},
+    {0x140c9c0, 0xf9401408},
+    {0x140f254, 0xb9401008},
+    {0x140f260, 0x2941240a},
+    {0x140f26c, 0x1a89a7e9},
+    {0x140f270, 0x2901a009},
+    {0x140f14c, 0xb9402008},
+    {0x140f278, 0xb9401000},
+    {0x2f3f2c, 0xb9400a88},
 };
 const char* const kLayers[] = {
     "GroundLevelStage", "UnderLevelStage",  "LakeLevelStage",   "HillLevelStage",
@@ -99,6 +186,14 @@ constexpr int kSlots = 5;
 struct Slot { Vec3 pos; bool valid; char stage[96]; };
 Slot g_slots[kSlots];
 int g_slot;
+
+struct Fly { volatile bool on; uintptr_t dk; Vec3 pos; Vec3 base_off; bool base_ok; } g_fly;
+volatile int g_fly_req;
+volatile float g_fly_lx, g_fly_ly, g_fly_vert;
+volatile bool g_fly_fast;
+constexpr int kMaxSensors = 64;
+uintptr_t g_fly_sensors[kMaxSensors];
+int g_fly_sensor_count;
 
 struct Restore {
     bool active;
@@ -160,6 +255,9 @@ bool str_eq(const char* a, const char* b) {
 uint64_t ticks() { uint64_t v; asm volatile("mrs %0, cntpct_el0" : "=r"(v)); return v; }
 uint64_t tick_freq() { uint64_t v; asm volatile("mrs %0, cntfrq_el0" : "=r"(v)); return v ? v : 19200000; }
 
+bool writable(uintptr_t a);
+void write_ptr(uintptr_t a, uintptr_t v);
+
 bool is_dk(uintptr_t a) {
     return a && readable(a, 0x110) && rd<uintptr_t>(a) == g_main + game::kDkVtable;
 }
@@ -205,9 +303,20 @@ const char* current_stage() {
     return g_stage[0] ? g_stage : nullptr;
 }
 
+void force_real_island() {
+    uintptr_t next = rd<uintptr_t>(g_holder + 0x20);
+    if (!next || !readable(next + 0x20, 4) || rd<int32_t>(next + 0x20) != 5) return;
+    int s = reinterpret_cast<int (*)(uintptr_t)>(g_main + game::kIslandScenarioAfterClear)(g_holder);
+    if (s != 1 && s != 2) s = 1;
+    *reinterpret_cast<volatile int32_t*>(next + 0x20) = s;
+    uintptr_t gd = rd<uintptr_t>(g_holder + 0x8);
+    if (gd) reinterpret_cast<void (*)(uintptr_t, int, uint32_t)>(g_main + game::kSetGameDataInt)(gd, s, game::kKeyNextScenario);
+}
+
 bool change_stage(const char* stage) {
     if (!g_holder) return false;
     reinterpret_cast<ChangeStageFn>(g_main + game::kChangeStage)(g_holder, stage, "");
+    if (str_eq(stage, "IslandLevelStage")) force_real_island();
     return true;
 }
 
@@ -282,7 +391,324 @@ void hook_player_onsr(void* self, float* out, void* inputs) {
     apply_rumble_override(out);
 }
 
-enum Action { kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill };
+float fsqrt(float v) { float r; asm("fsqrt %s0, %s1" : "=w"(r) : "w"(v)); return r; }
+
+bool camera_dir(uintptr_t dk, float& fx, float& fz) {
+    if (rd<uintptr_t>(dk + 0x30) != g_main + game::kDkCameraIfaceVtable) return false;
+    if (rd<uintptr_t>(g_main + game::kDkCameraIfaceVtable + 0x20) != g_main + game::kCameraDirectorGetter) return false;
+    uintptr_t si = rd<uintptr_t>(dk + 0x108);
+    if (!readable(si + 0x10, 8)) return false;
+    uintptr_t dir = rd<uintptr_t>(si + 0x10);
+    if (!readable(dir + 0x20, 8)) return false;
+    uintptr_t sci = rd<uintptr_t>(dir + 0x20);
+    if (!readable(sci + 0x8, 8)) return false;
+    uintptr_t views = rd<uintptr_t>(sci + 0x8);
+    if (!readable(views, 8)) return false;
+    uintptr_t view = rd<uintptr_t>(views);
+    if (!readable(view + 0x8, 8)) return false;
+    uintptr_t cam = rd<uintptr_t>(view + 0x8);
+    if (!readable(cam + 0x38, 0x18)) return false;
+    Vec3 p = rdv(cam + 0x38), a = rdv(cam + 0x44);
+    float dx = a.x - p.x, dz = a.z - p.z;
+    float h = fsqrt(dx * dx + dz * dz);
+    if (!(h > 0.0001f)) return false;
+    fx = dx / h;
+    fz = dz / h;
+    return true;
+}
+
+void fly_sensors_off(uintptr_t dk) {
+    g_fly_sensor_count = 0;
+    uintptr_t k = rd<uintptr_t>(dk + 0xa8);
+    if (!readable(k, 0x18)) return;
+    int n = rd<int32_t>(k + 0xc);
+    uintptr_t arr = rd<uintptr_t>(k + 0x10);
+    if (n <= 0 || n > kMaxSensors || !readable(arr, n * 8)) return;
+    for (int i = 0; i < n; i++) {
+        uintptr_t sn = rd<uintptr_t>(arr + i * 8);
+        if (!readable(sn, 0x38)) continue;
+        if (rd<int32_t>(sn + 0x8) == 0x12 || rd<uint8_t>(sn + 0x31)) continue;
+        if (!rd<uint8_t>(sn + 0x30)) continue;
+        *reinterpret_cast<volatile uint8_t*>(sn + 0x30) = 0;
+        *reinterpret_cast<volatile uint16_t*>(sn + 0x1e) = 0;
+        g_fly_sensors[g_fly_sensor_count++] = sn;
+    }
+}
+
+void fly_sensors_on() {
+    for (int i = 0; i < g_fly_sensor_count; i++) {
+        uintptr_t sn = g_fly_sensors[i];
+        if (!readable(sn, 0x38)) continue;
+        *reinterpret_cast<volatile uint16_t*>(sn + 0x1e) = 0;
+        *reinterpret_cast<volatile uint8_t*>(sn + 0x30) = 1;
+    }
+    g_fly_sensor_count = 0;
+}
+
+void set_pose(uintptr_t actor, uintptr_t pose, const Vec3& p) {
+    uintptr_t vt = rd<uintptr_t>(pose);
+    uintptr_t f90 = rd<uintptr_t>(vt + 0x90);
+    auto* f = reinterpret_cast<volatile float*>(pose);
+    if (f90 == g_main + game::kPoseSetTransSimple) {
+        f[2] = p.x; f[3] = p.y; f[4] = p.z;
+        return;
+    }
+    if (f90 != rd<uintptr_t>(g_main + game::kGotPoseSetTrans) ||
+        rd<uintptr_t>(vt + 0x38) != rd<uintptr_t>(g_main + game::kGotPoseUpdateMtx) ||
+        !readable(pose, 0x78)) {
+        reinterpret_cast<ResetPositionFn>(g_main + game::kActorResetPosition)(actor, &p);
+        return;
+    }
+    f[2] = p.x; f[3] = p.y; f[4] = p.z;
+    float x = f[8], y = f[9], z = f[10], w = f[11];
+    f[18] = 1.0f - 2.0f * (y * y + z * z);
+    f[19] = 2.0f * (x * y - z * w);
+    f[20] = 2.0f * (x * z + y * w);
+    f[21] = p.x;
+    f[22] = 2.0f * (x * y + z * w);
+    f[23] = 1.0f - 2.0f * (x * x + z * z);
+    f[24] = 2.0f * (y * z - x * w);
+    f[25] = p.y;
+    f[26] = 2.0f * (x * z - y * w);
+    f[27] = 2.0f * (y * z + x * w);
+    f[28] = 1.0f - 2.0f * (x * x + y * y);
+    f[29] = p.z;
+}
+
+void quat_rot(const volatile float* q, float m[9]) {
+    float x = q[0], y = q[1], z = q[2], w = q[3];
+    m[0] = 1.0f - 2.0f * (y * y + z * z); m[1] = 2.0f * (x * y - z * w); m[2] = 2.0f * (x * z + y * w);
+    m[3] = 2.0f * (x * y + z * w); m[4] = 1.0f - 2.0f * (x * x + z * z); m[5] = 2.0f * (y * z - x * w);
+    m[6] = 2.0f * (x * z - y * w); m[7] = 2.0f * (y * z + x * w); m[8] = 1.0f - 2.0f * (x * x + y * y);
+}
+
+bool base_mtx_ok(uintptr_t dk) {
+    uintptr_t vt = rd<uintptr_t>(dk);
+    return in_main(vt) && rd<uintptr_t>(vt + 0xa8) == g_main + game::kDkBaseMtxGetter &&
+           readable(dk + game::kDkBaseMtx, 0x30);
+}
+
+void capture_base_offset(uintptr_t dk, uintptr_t pose) {
+    g_fly.base_ok = base_mtx_ok(dk);
+    g_fly.base_off = {0.0f, 0.0f, 0.0f};
+    if (!g_fly.base_ok) return;
+    auto* b = reinterpret_cast<volatile const float*>(dk + game::kDkBaseMtx);
+    Vec3 t = rdv(pose + 0x8);
+    float dx = b[3] - t.x, dy = b[7] - t.y, dz = b[11] - t.z;
+    if (dx * dx + dy * dy + dz * dz > 4.0f) return;
+    float m[9];
+    quat_rot(reinterpret_cast<volatile const float*>(pose + 0x20), m);
+    g_fly.base_off = {m[0] * dx + m[3] * dy + m[6] * dz, m[1] * dx + m[4] * dy + m[7] * dz, m[2] * dx + m[5] * dy + m[8] * dz};
+}
+
+void set_base_mtx(uintptr_t dk, uintptr_t pose) {
+    if (!g_fly.base_ok) return;
+    float m[9];
+    quat_rot(reinterpret_cast<volatile const float*>(pose + 0x20), m);
+    const Vec3& o = g_fly.base_off;
+    auto* b = reinterpret_cast<volatile float*>(dk + game::kDkBaseMtx);
+    b[0] = m[0]; b[1] = m[1]; b[2] = m[2];  b[3] = g_fly.pos.x + m[0] * o.x + m[1] * o.y + m[2] * o.z;
+    b[4] = m[3]; b[5] = m[4]; b[6] = m[5];  b[7] = g_fly.pos.y + m[3] * o.x + m[4] * o.y + m[5] * o.z;
+    b[8] = m[6]; b[9] = m[7]; b[10] = m[8]; b[11] = g_fly.pos.z + m[6] * o.x + m[7] * o.y + m[8] * o.z;
+}
+
+constexpr int kMaxModels = 4;
+struct Model { uintptr_t a; Vec3 off; };
+Model g_models[kMaxModels];
+int g_model_count;
+uintptr_t g_model_vt;
+volatile bool g_in_fix;
+
+uintptr_t holder_pick(uintptr_t h) {
+    if (!h || !readable(h, 0x30)) return 0;
+    uint32_t mode = rd<uint32_t>(h + 0x8);
+    if (mode == 0) {
+        uintptr_t arr = rd<uintptr_t>(h + 0x10);
+        int i = rd<uint8_t>(h + 0xc) == 0 ? 1 : 0;
+        return readable(arr, 0x10) ? rd<uintptr_t>(arr + i * 8) : 0;
+    }
+    if (mode != 1) return 0;
+    uintptr_t l = rd<uintptr_t>(h + 0x18);
+    int32_t i = rd<int32_t>(h + 0x28);
+    if (!readable(l, 0x20) || i < 0 || static_cast<uint32_t>(i) >= rd<uint32_t>(l + 0x10)) return 0;
+    uintptr_t arr = rd<uintptr_t>(l + 0x18);
+    return readable(arr + i * 8, 8) ? rd<uintptr_t>(arr + i * 8) : 0;
+}
+
+bool model_ok(uintptr_t a, uintptr_t dk) {
+    if (!a || a == dk || !readable(a, 0x100) || !in_main(rd<uintptr_t>(a))) return false;
+    uintptr_t p = rd<uintptr_t>(a + 0x60);
+    return readable(p, 0x14) && in_main(rd<uintptr_t>(p));
+}
+
+int collect_models(uintptr_t dk, uintptr_t out[kMaxModels]) {
+    if (!readable(dk, 0x440)) return 0;
+    uintptr_t hs[kMaxModels] = {};
+    uintptr_t h = rd<uintptr_t>(dk + 0x120);
+    if (readable(h, 0x40)) hs[0] = rd<uintptr_t>(h + 0x38);
+    hs[1] = rd<uintptr_t>(dk + 0x168);
+    h = rd<uintptr_t>(dk + 0x128);
+    if (readable(h, 0x110)) hs[2] = rd<uintptr_t>(h + 0x108);
+    h = rd<uintptr_t>(dk + 0x188);
+    if (readable(h, 0x10)) hs[3] = rd<uintptr_t>(h + 0x8);
+    int n = 0;
+    for (int i = 0; i < kMaxModels; i++) {
+        uintptr_t m = holder_pick(hs[i]);
+        if (!model_ok(m, dk)) continue;
+        bool dup = false;
+        for (int j = 0; j < n; j++) dup |= out[j] == m;
+        if (!dup) out[n++] = m;
+    }
+    return n;
+}
+
+void track_models(uintptr_t dk) {
+    uintptr_t ms[kMaxModels];
+    int n = collect_models(dk, ms);
+    Vec3 d;
+    if (!actor_trans(dk, d)) n = 0;
+    for (int i = 0; i < n; i++) {
+        Vec3 t = rdv(rd<uintptr_t>(ms[i] + 0x60) + 0x8);
+        Vec3 o = {t.x - d.x, t.y - d.y, t.z - d.z};
+        if (o.x * o.x + o.z * o.z > 0.25f) { o.x = 0.0f; o.z = 0.0f; }
+        if (o.y > 3.0f || o.y < -3.0f) o.y = 0.0f;
+        g_models[i] = {ms[i], o};
+    }
+    g_model_count = n;
+}
+
+int model_index(uintptr_t a) {
+    for (int i = 0; i < g_model_count; i++)
+        if (g_models[i].a == a) return i;
+    return -1;
+}
+
+bool model_target(int i, Vec3& t) {
+    if (!model_ok(g_models[i].a, g_fly.dk)) return false;
+    const Vec3& o = g_models[i].off;
+    t = {g_fly.pos.x + o.x, g_fly.pos.y + o.y, g_fly.pos.z + o.z};
+    Vec3 c = rdv(rd<uintptr_t>(g_models[i].a + 0x60) + 0x8);
+    float dx = c.x - t.x, dy = c.y - t.y, dz = c.z - t.z;
+    return dx * dx + dy * dy + dz * dz > 0.0001f;
+}
+
+bool pose_fast(uintptr_t pose) {
+    if (!readable(pose, 0x78) || !in_main(rd<uintptr_t>(pose))) return false;
+    uintptr_t vt = rd<uintptr_t>(pose);
+    uintptr_t f90 = rd<uintptr_t>(vt + 0x90);
+    return f90 == g_main + game::kPoseSetTransSimple ||
+           (f90 == rd<uintptr_t>(g_main + game::kGotPoseSetTrans) &&
+            rd<uintptr_t>(vt + 0x38) == rd<uintptr_t>(g_main + game::kGotPoseUpdateMtx));
+}
+
+void fix_models() {
+    for (int i = 0; i < g_model_count; i++) {
+        Vec3 t;
+        if (!model_target(i, t)) continue;
+        g_in_fix = true;
+        reinterpret_cast<ResetPositionFn>(g_main + game::kActorResetPosition)(g_models[i].a, &t);
+        g_in_fix = false;
+    }
+}
+
+void hook_model_class() {
+    if (g_model_vt || !g_model_count) return;
+    uintptr_t vt = rd<uintptr_t>(g_models[0].a);
+    uintptr_t slot = vt + 0x60;
+    if (!in_main(vt) || vt == g_main + game::kDkVtable || !readable(slot, 8) || !writable(slot)) return;
+    uintptr_t f = rd<uintptr_t>(slot);
+    if (!in_main(f)) return;
+    g_model_orig_60 = f;
+    g_model_vt = vt;
+    write_ptr(slot, reinterpret_cast<uintptr_t>(model_vt_thunk_60));
+}
+
+void clear_velocity(uintptr_t dk) {
+    if (!readable(dk + game::kDkVelocity, 12)) return;
+    auto* v = reinterpret_cast<volatile float*>(dk + game::kDkVelocity);
+    v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f;
+}
+
+void fly_cancel() {
+    if (g_fly.on && is_dk(g_fly.dk)) fly_sensors_on();
+    g_fly_sensor_count = 0;
+    g_fly.on = false;
+    g_fly_req = 0;
+}
+
+bool fly_tick(uintptr_t self) {
+    int req = g_fly_req;
+    if (req) {
+        g_fly_req = 0;
+        if (req == 1 && !g_fly.on) {
+            Vec3 p;
+            if (actor_trans(self, p)) {
+                g_fly.pos = p;
+                g_fly.dk = self;
+                uintptr_t pz = rd<uintptr_t>(self + 0x60);
+                if (readable(pz, 0x30)) capture_base_offset(self, pz);
+                else g_fly.base_ok = false;
+                clear_velocity(self);
+                fly_sensors_off(self);
+                g_fly.on = true;
+                rumble(true);
+            } else {
+                rumble(false);
+            }
+        } else if (req == 2 && g_fly.on) {
+            g_fly.on = false;
+            if (self == g_fly.dk) {
+                clear_velocity(self);
+                reinterpret_cast<ResetPositionFn>(g_main + game::kResetPlayerPos)(self, &g_fly.pos);
+                fly_sensors_on();
+            }
+            g_fly_sensor_count = 0;
+            rumble_count(1);
+            return false;
+        }
+    }
+    if (!g_fly.on) return false;
+    if (self != g_fly.dk) { g_fly.on = false; g_fly_sensor_count = 0; return false; }
+    uintptr_t pose = rd<uintptr_t>(self + 0x60);
+    if (!readable(pose, 0x30) || !in_main(rd<uintptr_t>(pose))) { g_fly.on = false; return false; }
+
+    float lx = g_fly_lx, ly = g_fly_ly, vert = g_fly_vert;
+    float boost = g_fly_fast ? 4.0f : 1.0f;
+    auto* q = reinterpret_cast<volatile float*>(pose + 0x20);
+    if (lx != 0.0f || ly != 0.0f) {
+        float fx, fz;
+        if (!camera_dir(self, fx, fz)) {
+            float x = q[0], y = q[1], z = q[2], w = q[3];
+            fx = 2.0f * (x * z + w * y);
+            fz = 1.0f - 2.0f * (x * x + y * y);
+            float h = fsqrt(fx * fx + fz * fz);
+            if (h > 0.0001f) { fx /= h; fz /= h; } else { fx = 0.0f; fz = 1.0f; }
+        }
+        float mx = -fz * lx + fx * ly;
+        float mz = fx * lx + fz * ly;
+        float len = fsqrt(mx * mx + mz * mz);
+        if (len > 0.0001f) {
+            float speed = (len > 1.0f ? 1.0f : len) * 0.35f * boost;
+            float dx = mx / len, dz = mz / len;
+            g_fly.pos.x += dx * speed;
+            g_fly.pos.z += dz * speed;
+            float qy = dx, qw = 1.0f + dz;
+            float n = fsqrt(qy * qy + qw * qw);
+            if (n > 0.0001f) { qy /= n; qw /= n; } else { qy = 1.0f; qw = 0.0f; }
+            q[0] = 0.0f; q[1] = qy; q[2] = 0.0f; q[3] = qw;
+        }
+    }
+    g_fly.pos.y += vert * 0.25f * boost;
+    clear_velocity(self);
+    reinterpret_cast<ResetPositionFn>(g_main + game::kActorResetPosition)(self, &g_fly.pos);
+    return true;
+}
+
+enum Action { kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly, kShops, kTrunk };
+
+volatile bool g_free_shops = true;
+volatile bool g_shops_dirty = true;
+volatile bool g_trunk_inf;
 
 void run_action(int a) {
     refresh_scene_from_dk();
@@ -304,6 +730,7 @@ void run_action(int a) {
         if (!sl.valid || !dk) break;
         const char* st = current_stage();
         if (sl.stage[0] && st && !str_eq(st, sl.stage)) break;
+        if (g_fly.on) { g_fly.pos = sl.pos; ok = true; break; }
         reinterpret_cast<ResetPositionFn>(g_main + game::kResetPlayerPos)(dk, &sl.pos);
         ok = true;
         break;
@@ -313,6 +740,7 @@ void run_action(int a) {
         if (!st) break;
         char name[96];
         copy_str(name, sizeof(name), st);
+        fly_cancel();
         ok = change_stage(name);
         break;
     }
@@ -321,6 +749,7 @@ void run_action(int a) {
         int cur = layer_of(current_stage());
         int next = cur < 0 ? (a == kNextLayer ? 0 : -1) : cur + (a == kNextLayer ? 1 : -1);
         if (next < 0 || next >= game::kLayerCount) break;
+        fly_cancel();
         ok = change_stage(game::kLayers[next]);
         break;
     }
@@ -330,6 +759,7 @@ void run_action(int a) {
         if (!st) break;
         char name[96];
         copy_str(name, sizeof(name), st);
+        fly_cancel();
         if (!change_stage(name)) break;
         g_restore.active = true;
         g_restore.phase = 0;
@@ -354,6 +784,21 @@ void run_action(int a) {
         ok = true;
         break;
     }
+    case kFly:
+        if (!current_dk()) break;
+        g_fly_req = g_fly.on ? 2 : 1;
+        return;
+    case kShops:
+        g_free_shops = !g_free_shops;
+        g_shops_dirty = true;
+        if (g_free_shops) rumble(true);
+        else rumble_count(1);
+        return;
+    case kTrunk:
+        g_trunk_inf = !g_trunk_inf;
+        if (g_trunk_inf) rumble(true);
+        else rumble_count(1);
+        return;
     case kNextSlot:
     case kPrevSlot:
         g_slot = (g_slot + (a == kNextSlot ? 1 : kSlots - 1)) % kSlots;
@@ -395,15 +840,17 @@ void restore_tick() {
 }
 
 enum : uint64_t {
-    kA = 1ull << 0, kRS = 1ull << 5, kL = 1ull << 6,
+    kA = 1ull << 0, kB = 1ull << 1, kX = 1ull << 2, kY = 1ull << 3, kRS = 1ull << 5, kL = 1ull << 6, kR = 1ull << 7,
     kZL = 1ull << 8, kZR = 1ull << 9, kMinus = 1ull << 11,
     kLeft = 1ull << 12, kUp = 1ull << 13, kRight = 1ull << 14, kDown = 1ull << 15,
 };
 constexpr uint64_t kModifier = kRS;
-constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kZL | kZR;
+constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kX | kY | kB | kZL | kZR;
+constexpr uint64_t kFlyButtons = kZL | kZR | kR;
 constexpr int kStateSize = 0x28;
 
 uint64_t g_prev[5][2];
+volatile bool g_fly_live;
 
 void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (!out || count <= 0 || !idp) return;
@@ -419,10 +866,27 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
         g_mod_held = held;
         rumble_tick();
         restore_tick();
+        static uint64_t s_calls, s_calls_tick;
+        uint64_t now = ticks();
+        if (g_dk_calls != s_calls) { s_calls = g_dk_calls; s_calls_tick = now; }
+        g_fly_live = now - s_calls_tick < tick_freq() / 10;
+        if (g_fly.on && !held && g_fly_live) {
+            float sx = static_cast<float>(*reinterpret_cast<int32_t*>(base + 0x10)) / 32767.0f;
+            float sy = static_cast<float>(*reinterpret_cast<int32_t*>(base + 0x14)) / 32767.0f;
+            g_fly_lx = (sx > 0.15f || sx < -0.15f) ? sx : 0.0f;
+            g_fly_ly = (sy > 0.15f || sy < -0.15f) ? sy : 0.0f;
+            g_fly_vert = ((btn & kZR) ? 1.0f : 0.0f) - ((btn & kZL) ? 1.0f : 0.0f);
+            g_fly_fast = (btn & kR) != 0;
+        } else {
+            g_fly_lx = 0.0f; g_fly_ly = 0.0f; g_fly_vert = 0.0f; g_fly_fast = false;
+        }
     }
     uint64_t prev = g_prev[style][slot];
     g_prev[style][slot] = btn;
     if (count > 16) count = 16;
+    if (g_fly.on && !held && g_fly_live)
+        for (int i = 0; i < count; i++)
+            *reinterpret_cast<uint64_t*>(base + i * kStateSize + 8) &= ~kFlyButtons;
 
     static bool s_hold[5][2], s_used[5][2];
     static int s_inject[5][2];
@@ -453,6 +917,9 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (pressed & kZR)    run_action(kNextSlot);
     if (pressed & kZL)    run_action(kPrevSlot);
     if (pressed & kL)     run_action(kFill);
+    if (pressed & kX)     run_action(kFly);
+    if (pressed & kY)     run_action(kShops);
+    if (pressed & kB)     run_action(kTrunk);
 }
 
 #define NPAD_HOOK(idx, fn)                                     \
@@ -510,6 +977,224 @@ void install() {
         write_ptr(g_main + game::kGotVibPlayerOnsr, reinterpret_cast<uintptr_t>(&hook_player_onsr));
 }
 
+}
+
+namespace {
+struct PriceRef { const char* name; int32_t cost; };
+const PriceRef kKnownPrices[] = {
+    {"AdrenalineBottle", 500}, {"BananamondMap", 1000}, {"FossilMap", 300}, {"FossilRareMap", 1000},
+    {"FossilSuperMap", 3000}, {"LifeBottle", 1000}, {"ReturnBaloon", 50}, {"ReturnBaloon10", 50},
+};
+constexpr int kCostSlots = 512;
+struct CostSave { uintptr_t a; int32_t v; uint32_t gen; };
+CostSave g_cost_save[kCostSlots];
+int g_cost_saves;
+uint32_t g_shop_gen;
+int g_cost_off = -1;
+uint32_t g_shop_tick;
+
+bool name_is(uintptr_t s, const char* n) {
+    for (int i = 0; i < 0x7f; i++) {
+        char c = rd<char>(s + i);
+        if (c != n[i]) return false;
+        if (!c) return true;
+    }
+    return false;
+}
+
+uintptr_t shop_table(uintptr_t dk, bool style, int& n, uintptr_t& arr) {
+    uintptr_t si = rd<uintptr_t>(dk + 0x108);
+    if (!readable(si, 0x70)) return 0;
+    uintptr_t h = rd<uintptr_t>(si + 0x68);
+    if (!readable(h, 0x18) || rd<uint32_t>(h + 0x8) <= 12) return 0;
+    uintptr_t objs = rd<uintptr_t>(h + 0x10);
+    if (!readable(objs + 12 * 8, 8)) return 0;
+    uintptr_t lh = rd<uintptr_t>(objs + 12 * 8);
+    if (!readable(lh, 0xc0) || rd<uintptr_t>(lh) != g_main + game::kLayoutHolderVtable) return 0;
+    uintptr_t ui = rd<uintptr_t>(lh + (style ? 0xb8 : 0xb0));
+    if (!readable(ui, 0x140) || rd<uintptr_t>(ui) != g_main + (style ? game::kStyleShopVtable : game::kStuffShopVtable)) return 0;
+    uintptr_t t = rd<uintptr_t>(ui + 0x138);
+    if (!readable(t, 0x18)) return 0;
+    n = rd<int32_t>(t + 0x8);
+    arr = rd<uintptr_t>(t + 0x10);
+    if (n <= 0 || n > 400 || !readable(arr, n * 8)) return 0;
+    return t;
+}
+
+uintptr_t shop_item(uintptr_t arr, int i, bool style, uintptr_t& rec) {
+    rec = rd<uintptr_t>(arr + i * 8);
+    if (!readable(rec, 0x98)) return 0;
+    uintptr_t e = rd<uintptr_t>(rec + 0x90);
+    if (!readable(e, 0x48) || rd<uintptr_t>(e) != g_main + (style ? game::kStyleItemVtable : game::kStuffItemVtable)) return 0;
+    return e;
+}
+
+void calibrate_costs(uintptr_t dk) {
+    int n; uintptr_t arr;
+    if (!shop_table(dk, false, n, arr)) return;
+    uint32_t mask = 0xffffff;
+    int matched = 0;
+    for (int i = 0; i < n; i++) {
+        uintptr_t rec, e = shop_item(arr, i, false, rec);
+        if (!e) continue;
+        for (const PriceRef& k : kKnownPrices) {
+            if (!name_is(rec + 0xc, k.name)) continue;
+            uintptr_t p = rd<uintptr_t>(e + 0x30);
+            if (!readable(p, 0x60)) return;
+            uint32_t m = 0;
+            for (int j = 0; j < 24; j++)
+                if (rd<int32_t>(p + j * 4) == k.cost) m |= 1u << j;
+            mask &= m;
+            matched++;
+        }
+    }
+    if (matched < 4 || !mask || (mask & (mask - 1))) return;
+    g_cost_off = __builtin_ctz(mask) * 4;
+}
+
+int cost_find(uintptr_t a) {
+    for (int i = 0; i < g_cost_saves; i++)
+        if (g_cost_save[i].a == a) return i;
+    return -1;
+}
+
+void cost_apply(uintptr_t a) {
+    if (!readable(a, 4)) return;
+    int32_t v = rd<int32_t>(a);
+    int i = cost_find(a);
+    if (g_free_shops) {
+        if (v != 0) {
+            if (i < 0) {
+                if (g_cost_saves >= kCostSlots || !writable(a)) return;
+                i = g_cost_saves++;
+                g_cost_save[i].a = a;
+            }
+            g_cost_save[i].v = v;
+            *reinterpret_cast<volatile int32_t*>(a) = 0;
+        }
+        if (i >= 0) g_cost_save[i].gen = g_shop_gen;
+    } else if (i >= 0) {
+        if (v == 0) *reinterpret_cast<volatile int32_t*>(a) = g_cost_save[i].v;
+        g_cost_save[i] = g_cost_save[--g_cost_saves];
+    }
+}
+
+bool shops_apply(uintptr_t dk) {
+    if (g_cost_off < 0) calibrate_costs(dk);
+    if (g_cost_off < 0) return false;
+    g_shop_gen++;
+    int walked = 0;
+    for (int st = 0; st < 2; st++) {
+        bool style = st == 1;
+        int n; uintptr_t arr;
+        if (!shop_table(dk, style, n, arr)) continue;
+        walked++;
+        for (int i = 0; i < n; i++) {
+            uintptr_t rec, e = shop_item(arr, i, style, rec);
+            if (!e) continue;
+            for (int k = 0; k < (style ? 3 : 1); k++) {
+                uintptr_t p = rd<uintptr_t>(e + 0x30 + k * 8);
+                if (readable(p, 0x60)) cost_apply(p + g_cost_off);
+            }
+        }
+    }
+    if (!walked) return false;
+    if (!g_free_shops) { g_cost_saves = 0; return true; }
+    for (int i = 0; i < g_cost_saves;)
+        if (g_cost_save[i].gen != g_shop_gen) g_cost_save[i] = g_cost_save[--g_cost_saves];
+        else i++;
+    return true;
+}
+
+struct Trunk { uintptr_t q; int32_t count; };
+Trunk g_trunk;
+
+uintptr_t trunk_queue(uintptr_t dk) {
+    uintptr_t pc = rd<uintptr_t>(dk + 0x120);
+    if (!readable(pc, 0x58)) return 0;
+    uintptr_t sm = rd<uintptr_t>(pc + 0x50);
+    if (!readable(sm, 0x38) || rd<int32_t>(sm + 0x1c) != 4) return 0;
+    uintptr_t list = rd<uintptr_t>(sm + 0x30);
+    if (!readable(list, 8)) return 0;
+    uintptr_t styles = rd<uintptr_t>(list);
+    if (!readable(styles + 4 * 8, 8)) return 0;
+    uintptr_t es = rd<uintptr_t>(styles + 4 * 8);
+    if (!readable(es, 0x38) || rd<uintptr_t>(es) != g_main + game::kElephantStyleVtable) return 0;
+    uintptr_t q = rd<uintptr_t>(es + 0x28);
+    if (!readable(q, 0x38)) return 0;
+    int32_t cap = rd<int32_t>(q + 0x8), head = rd<int32_t>(q + 0xc), count = rd<int32_t>(q + 0x10);
+    if (cap <= 0 || cap > 64 || head < 0 || head >= cap || count < 0 || count > cap) return 0;
+    if (!readable(rd<uintptr_t>(q), cap * 8) || !writable(q + 0xc)) return 0;
+    return q;
+}
+
+void trunk_tick(uintptr_t dk) {
+    uintptr_t q = g_trunk_inf ? trunk_queue(dk) : 0;
+    if (!q) { g_trunk.q = 0; return; }
+    int32_t count = rd<int32_t>(q + 0x10);
+    if (q != g_trunk.q) { g_trunk = {q, count}; return; }
+    int32_t lost = g_trunk.count - count;
+    if (lost <= 0 || lost > 2) { g_trunk.count = count; return; }
+    int32_t cap = rd<int32_t>(q + 0x8), head = rd<int32_t>(q + 0xc);
+    for (int i = 0; i < lost; i++) head = head == 0 ? cap - 1 : head - 1;
+    *reinterpret_cast<volatile int32_t*>(q + 0xc) = head;
+    *reinterpret_cast<volatile int32_t*>(q + 0x10) = count + lost;
+    reinterpret_cast<void (*)(uintptr_t)>(g_main + game::kTrunkRebuild)(q);
+}
+
+void shops_tick(uintptr_t dk) {
+    if (!g_shops_dirty && ++g_shop_tick < 60) return;
+    g_shop_tick = 0;
+    if (!g_free_shops && !g_cost_saves) { g_shops_dirty = false; return; }
+    if (!readable(dk, 0x110)) return;
+    if (shops_apply(dk)) g_shops_dirty = false;
+}
+}
+
+extern "C" HIDDEN void dk_movement_hook(uintptr_t self) {
+    if (g_version_ok) { shops_tick(self); trunk_tick(self); }
+    if (g_version_ok && fly_tick(self)) return;
+    reinterpret_cast<void (*)(uintptr_t)>(g_dk_orig_58)(self);
+}
+
+extern "C" HIDDEN void dk_calcanim_hook(uintptr_t self) {
+    if (g_version_ok && g_fly.on && self == g_fly.dk) {
+        uintptr_t pose = rd<uintptr_t>(self + 0x60);
+        if (readable(pose, 0x78) && in_main(rd<uintptr_t>(pose))) {
+            uintptr_t vt = rd<uintptr_t>(pose);
+            if (rd<uintptr_t>(vt + 0x90) == g_main + game::kPoseSetTransSimple ||
+                (rd<uintptr_t>(vt + 0x90) == rd<uintptr_t>(g_main + game::kGotPoseSetTrans) &&
+                 rd<uintptr_t>(vt + 0x38) == rd<uintptr_t>(g_main + game::kGotPoseUpdateMtx)))
+                set_pose(self, pose, g_fly.pos);
+            set_base_mtx(self, pose);
+            if (rd<uintptr_t>(rd<uintptr_t>(self) + 0x128) == g_main + game::kDkRigReset)
+                reinterpret_cast<ResetPositionFn>(g_main + game::kDkRigReset)(self, &g_fly.pos);
+        }
+    }
+    reinterpret_cast<void (*)(uintptr_t)>(g_dk_orig_60)(self);
+    if (!g_version_ok) return;
+    if (g_fly.on && self == g_fly.dk) {
+        hook_model_class();
+        fix_models();
+    } else if (!g_fly.on && is_dk(self)) {
+        track_models(self);
+    }
+}
+
+extern "C" HIDDEN void model_calcanim_hook(uintptr_t self) {
+    auto orig = reinterpret_cast<void (*)(uintptr_t)>(g_model_orig_60);
+    if (!g_version_ok || !g_fly.on || g_in_fix) { orig(self); return; }
+    int i = model_index(self);
+    if (i < 0) { orig(self); return; }
+    Vec3 t;
+    uintptr_t pose = rd<uintptr_t>(self + 0x60);
+    if (model_target(i, t) && pose_fast(pose)) set_pose(self, pose, t);
+    orig(self);
+    if (model_target(i, t)) {
+        g_in_fix = true;
+        reinterpret_cast<ResetPositionFn>(g_main + game::kActorResetPosition)(self, &t);
+        g_in_fix = false;
+    }
 }
 
 extern "C" HIDDEN void dkp_module_init() {

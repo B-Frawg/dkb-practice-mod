@@ -36,10 +36,20 @@ First, click the right stick in and keep holding it (R3), then press:
 | D-pad Up | warp to the next layer (two buzzes if you're already at the last one) |
 | Minus | warp to the previous layer (two buzzes if you're already at the first one) |
 | L | fill Bananergy to full (also tops it up during a Bananza) |
+| X | levitate on/off (one long buzz = on, one short buzz = off). While it's on, DK floats, goes through walls and can't be hit; turning it off drops him from there |
 | ZR / ZL | next / previous save slot (5 slots). The controller buzzes once per slot number: 3 short buzzes = slot 3. You start on slot 1. |
 
-While R3 is held, the game doesn't see R3, the D-pad, A, L, ZL, ZR or Minus.
+While R3 is held, the game doesn't see R3, the D-pad, A, X, L, ZL, ZR or Minus.
 If you tap R3 without using a combo, the game still gets the R3 press when you let go.
+
+## While Levitating (R3 not held)
+| Button | Action |
+| --- | --- |
+| Left stick | move DK (relative to the camera, like normal) |
+| ZR / ZL | rise / sink |
+| R | hold to move faster |
+
+The game doesn't see ZR, ZL or R while levitating.
 
 ## Rumble
 One long buzz = the action worked. Two buzzes = it didn't (for example, loading an empty

@@ -7,7 +7,7 @@ The mod is a single file (subsdk0).
 
 ## Emulator
 	1. In your emulator's game list, right-click Donkey Kong Bananza and choose "Open Mod Data Location".
-	2. Copy the "DKB Practice Mod" folder from the zip's Emulator folder into the folder that opens.
+	2. Copy the "practone" folder from the zip's Emulator folder into the folder that opens.
 
 ## Console (kaiHEN on firmware 23.0.1)
 Before you start:

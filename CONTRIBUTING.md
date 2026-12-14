@@ -8,7 +8,7 @@ When reporting a bug, aim to be as descriptive as possible. Include steps such a
 Please make sure you also check the issues page to see if this issue has already been reported, and if it has refrain from making a duplicate post.
 
 ## Security Vulnerabilities
-Do NOT open an issue or a pull request to fix security vulnerabilities you may have found as this can disclose   the issue to the public and allow for malicious activities.
+Do NOT open an issue or a pull request to fix security vulnerabilities you may have found as this can disclose the issue to the public and allow for malicious activities.
 Instead, dm @bfrawg on discord to ensure the vulnerability remains private until it can be fixed.
 
 ## AI Usage

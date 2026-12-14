@@ -24,6 +24,14 @@ extern "C" void sdk_vib_mixer_onsr(void* self, float* out, void* inputs)
     __asm__("_ZN2nn3hid14VibrationMixer20OnNextSampleRequiredEPNS0_14VibrationValueEPNS_4util13IntrusiveListINS0_23VibrationNodeConnectionENS4_27IntrusiveListBaseNodeTraitsIS6_S6_EEEE");
 extern "C" void sdk_vib_player_onsr(void* self, float* out, void* inputs)
     __asm__("_ZN2nn3hid15VibrationPlayer20OnNextSampleRequiredEPNS0_14VibrationValueEPNS_4util13IntrusiveListINS0_23VibrationNodeConnectionENS4_27IntrusiveListBaseNodeTraitsIS6_S6_EEEE");
+extern "C" {
+uint32_t sdk_fs_open(uintptr_t* out, const char* path, int mode) __asm__("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci");
+void sdk_fs_close(uintptr_t h) __asm__("_ZN2nn2fs9CloseFileENS0_10FileHandleE");
+uint32_t sdk_fs_write(uintptr_t h, int64_t off, const void* buf, size_t size, const void* opt) __asm__("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE");
+uint32_t sdk_fs_set_size(uintptr_t h, int64_t size) __asm__("_ZN2nn2fs11SetFileSizeENS0_10FileHandleEl");
+uint32_t sdk_fs_flush(uintptr_t h) __asm__("_ZN2nn2fs9FlushFileENS0_10FileHandleE");
+uint32_t sdk_fs_commit(const char* mount) __asm__("_ZN2nn2fs6CommitEPKc");
+}
 
 extern "C" {
 HIDDEN uintptr_t g_dk_seen;
@@ -56,6 +64,13 @@ constexpr uintptr_t kNnMain = 0x5bdef0;
 constexpr uintptr_t kGotNpad[5] = {0x24734f0, 0x24734f8, 0x2473500, 0x2473508, 0x2473510};
 constexpr uintptr_t kGotVibMixerOnsr = 0x2474460;
 constexpr uintptr_t kGotVibPlayerOnsr = 0x2474478;
+constexpr uintptr_t kGotFsOpen = 0x2473620;
+constexpr uintptr_t kGotFsSetSize = 0x2473628;
+constexpr uintptr_t kGotFsClose = 0x2473630;
+constexpr uintptr_t kGotFsFlush = 0x2473638;
+constexpr uintptr_t kGotFsWrite = 0x2473650;
+constexpr uintptr_t kGotFsCommit = 0x2474ab8;
+constexpr uintptr_t kPltLazyStub = 0x1b7abb0;
 constexpr uintptr_t kChangeStage = 0x14fdd70;
 constexpr uintptr_t kResetPlayerPos = 0x3cedd0;
 constexpr uintptr_t kDkVtable = 0x238d1a8;
@@ -157,6 +172,8 @@ constexpr Sig kSigs[] = {
     {0x140f270, 0x2901a009},
     {0x140f14c, 0xb9402008},
     {0x140f278, 0xb9401000},
+    {0x1b7abb0, 0xa9bf7bf0},
+    {0x1b7abb4, 0x900047d0},
     {0x2f3f2c, 0xb9400a88},
 };
 const char* const kLayers[] = {
@@ -704,11 +721,39 @@ bool fly_tick(uintptr_t self) {
     return true;
 }
 
-enum Action { kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly, kShops, kTrunk };
+enum Action { kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly, kShops, kTrunk, kNoSave, kDiscDupe };
 
 volatile bool g_free_shops = true;
 volatile bool g_shops_dirty = true;
 volatile bool g_trunk_inf;
+volatile bool g_no_save;
+volatile bool g_disc_dupe;
+volatile uint64_t g_dupe_edges;
+
+struct DupeTimer { bool counting; uint32_t frames; };
+DupeTimer g_dupe;
+constexpr uint32_t kPerfectMin = 17;
+constexpr uint32_t kPerfectMax = 18;
+constexpr uint32_t kDupeTimeout = 120;
+char g_verdict_pattern[256];
+
+void pulses(int n, int on, int off) {
+    int k = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < on + off && k < (int)sizeof(g_verdict_pattern) - 1; j++)
+            g_verdict_pattern[k++] = j < on ? '1' : '0';
+    g_verdict_pattern[k] = 0;
+    g_rumble_pattern = g_verdict_pattern;
+    g_rumble_step = 0;
+}
+
+void verdict_rumble(uint32_t frames) {
+    if (frames >= kPerfectMin && frames <= kPerfectMax) { pulses(3, 12, 8); return; }
+    uint32_t off = frames < kPerfectMin ? kPerfectMin - frames : frames - kPerfectMax;
+    int n = off > 5 ? 5 : static_cast<int>(off);
+    if (frames < kPerfectMin) pulses(n, 5, 9);
+    else pulses(n, 30, 12);
+}
 
 void run_action(int a) {
     refresh_scene_from_dk();
@@ -794,6 +839,17 @@ void run_action(int a) {
         if (g_free_shops) rumble(true);
         else rumble_count(1);
         return;
+    case kDiscDupe:
+        g_disc_dupe = !g_disc_dupe;
+        g_dupe = {false, 0};
+        if (g_disc_dupe) rumble(true);
+        else rumble_count(1);
+        return;
+    case kNoSave:
+        g_no_save = !g_no_save;
+        if (g_no_save) rumble(true);
+        else rumble_count(1);
+        return;
     case kTrunk:
         g_trunk_inf = !g_trunk_inf;
         if (g_trunk_inf) rumble(true);
@@ -841,11 +897,11 @@ void restore_tick() {
 
 enum : uint64_t {
     kA = 1ull << 0, kB = 1ull << 1, kX = 1ull << 2, kY = 1ull << 3, kRS = 1ull << 5, kL = 1ull << 6, kR = 1ull << 7,
-    kZL = 1ull << 8, kZR = 1ull << 9, kMinus = 1ull << 11,
+    kZL = 1ull << 8, kZR = 1ull << 9, kPlus = 1ull << 10, kMinus = 1ull << 11,
     kLeft = 1ull << 12, kUp = 1ull << 13, kRight = 1ull << 14, kDown = 1ull << 15,
 };
 constexpr uint64_t kModifier = kRS;
-constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kX | kY | kB | kZL | kZR;
+constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kX | kY | kB | kZL | kZR | kPlus | kR;
 constexpr uint64_t kFlyButtons = kZL | kZR | kR;
 constexpr int kStateSize = 0x28;
 
@@ -863,6 +919,11 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (btn) s_active = style * 2 + slot;
     bool held = (btn & kModifier) == kModifier;
     if (s_active == style * 2 + slot) {
+        static uint64_t s_prev_btn;
+        uint64_t edges = btn & ~s_prev_btn;
+        s_prev_btn = btn;
+        if (held) edges &= ~(kX | kR);
+        if (edges & (kX | kR)) __atomic_fetch_or(&g_dupe_edges, edges & (kX | kR), __ATOMIC_RELAXED);
         g_mod_held = held;
         rumble_tick();
         restore_tick();
@@ -920,6 +981,8 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (pressed & kX)     run_action(kFly);
     if (pressed & kY)     run_action(kShops);
     if (pressed & kB)     run_action(kTrunk);
+    if (pressed & kPlus)  run_action(kNoSave);
+    if (pressed & kR)     run_action(kDiscDupe);
 }
 
 #define NPAD_HOOK(idx, fn)                                     \
@@ -935,6 +998,63 @@ NPAD_HOOK(3, hook_right)
 NPAD_HOOK(4, hook_handheld)
 
 const NpadFn kNpadHooks[5] = {hook_dual, hook_fullkey, hook_left, hook_right, hook_handheld};
+
+constexpr int kSaveHandles = 16;
+uintptr_t g_save_handles[kSaveHandles];
+bool g_save_blocked[kSaveHandles];
+
+bool blocked_handle(uintptr_t h) {
+    if (!h) return false;
+    for (int i = 0; i < kSaveHandles; i++)
+        if (g_save_handles[i] == h) return g_save_blocked[i];
+    return false;
+}
+
+bool on_save_drive(const char* p) {
+    return p && p[0] == 's' && p[1] == 'a' && p[2] == 'v' && p[3] == 'e' && p[4] == ':';
+}
+
+uint32_t hook_fs_open(uintptr_t* out, const char* path, int mode) {
+    uint32_t r = sdk_fs_open(out, path, mode);
+    if (r == 0 && out && on_save_drive(path) && (mode & 2)) {
+        for (int i = 0; i < kSaveHandles; i++)
+            if (!g_save_handles[i]) { g_save_handles[i] = *out; g_save_blocked[i] = g_no_save; break; }
+    }
+    return r;
+}
+
+void hook_fs_close(uintptr_t h) {
+    for (uintptr_t& v : g_save_handles)
+        if (v == h) v = 0;
+    sdk_fs_close(h);
+}
+
+uint32_t hook_fs_write(uintptr_t h, int64_t off, const void* buf, size_t size, const void* opt) {
+    if (blocked_handle(h)) return 0;
+    return sdk_fs_write(h, off, buf, size, opt);
+}
+
+uint32_t hook_fs_set_size(uintptr_t h, int64_t size) {
+    if (blocked_handle(h)) return 0;
+    return sdk_fs_set_size(h, size);
+}
+
+uint32_t hook_fs_flush(uintptr_t h) {
+    if (blocked_handle(h)) return 0;
+    return sdk_fs_flush(h);
+}
+
+uint32_t hook_fs_commit(const char* mount) {
+    if (g_no_save && mount && mount[0] == 's' && mount[1] == 'a' && mount[2] == 'v' && mount[3] == 'e' && !mount[4]) return 0;
+    return sdk_fs_commit(mount);
+}
+
+void patch_got(uintptr_t off, uintptr_t expect, uintptr_t hook) {
+    uintptr_t slot = g_main + off;
+    uintptr_t cur = rd<uintptr_t>(slot);
+    if (!expect || !writable(slot) || (cur != expect && cur != g_main + game::kPltLazyStub)) return;
+    write_ptr(slot, hook);
+}
 
 bool writable(uintptr_t a) {
     MemoryInfo mi;
@@ -975,6 +1095,17 @@ void install() {
         write_ptr(g_main + game::kGotVibMixerOnsr, reinterpret_cast<uintptr_t>(&hook_mixer_onsr));
     if (g_real_player_onsr && writable(g_main + game::kGotVibPlayerOnsr))
         write_ptr(g_main + game::kGotVibPlayerOnsr, reinterpret_cast<uintptr_t>(&hook_player_onsr));
+
+    uintptr_t volatile fs[6] = {
+        reinterpret_cast<uintptr_t>(&sdk_fs_open), reinterpret_cast<uintptr_t>(&sdk_fs_set_size),
+        reinterpret_cast<uintptr_t>(&sdk_fs_close), reinterpret_cast<uintptr_t>(&sdk_fs_flush),
+        reinterpret_cast<uintptr_t>(&sdk_fs_write), reinterpret_cast<uintptr_t>(&sdk_fs_commit)};
+    patch_got(game::kGotFsOpen, fs[0], reinterpret_cast<uintptr_t>(&hook_fs_open));
+    patch_got(game::kGotFsSetSize, fs[1], reinterpret_cast<uintptr_t>(&hook_fs_set_size));
+    patch_got(game::kGotFsClose, fs[2], reinterpret_cast<uintptr_t>(&hook_fs_close));
+    patch_got(game::kGotFsFlush, fs[3], reinterpret_cast<uintptr_t>(&hook_fs_flush));
+    patch_got(game::kGotFsWrite, fs[4], reinterpret_cast<uintptr_t>(&hook_fs_write));
+    patch_got(game::kGotFsCommit, fs[5], reinterpret_cast<uintptr_t>(&hook_fs_commit));
 }
 
 }
@@ -1151,7 +1282,27 @@ void shops_tick(uintptr_t dk) {
 }
 }
 
+namespace {
+void disc_dupe_tick() {
+    uint64_t p = __atomic_exchange_n(&g_dupe_edges, 0, __ATOMIC_RELAXED);
+    if (!g_disc_dupe) return;
+    if (!g_dupe.counting) {
+        if (p & kX) g_dupe = {true, 0};
+        return;
+    }
+    if (p & kX) { g_dupe.frames = 0; return; }
+    g_dupe.frames++;
+    if (p & kR) {
+        verdict_rumble(g_dupe.frames);
+        g_dupe = {false, 0};
+    } else if (g_dupe.frames >= kDupeTimeout) {
+        g_dupe = {false, 0};
+    }
+}
+}
+
 extern "C" HIDDEN void dk_movement_hook(uintptr_t self) {
+    if (g_version_ok && is_dk(self)) disc_dupe_tick();
     if (g_version_ok) { shops_tick(self); trunk_tick(self); }
     if (g_version_ok && fly_tick(self)) return;
     reinterpret_cast<void (*)(uintptr_t)>(g_dk_orig_58)(self);

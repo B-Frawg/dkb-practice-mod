@@ -5,6 +5,7 @@ When reporting a bug, aim to be as descriptive as possible. Include steps such a
 * How to replicate the issue.
 * The version of Donkey Kong Bananza you are playing on.
 * The platform you are playing on (if playing on emulator include the version number of said emulator).
+
 Please make sure you also check the issues page to see if this issue has already been reported, and if it has refrain from making a duplicate post.
 
 ## Security Vulnerabilities
@@ -13,7 +14,7 @@ Instead, dm @bfrawg on discord to ensure the vulnerability remains private until
 
 ## AI Usage
 Fully vibecoded pull requests will be **rejected.**
-AI assistance (using AI as a tool to explain things you don't understand) is permitted so long as you are able to fully maintain you own contribution if necessary.
+AI assistance (using AI as a tool to explain things you don't understand) is permitted so long as you are able to fully maintain your own contribution if necessary.
 
 ## Standards
 All code should be neat and tidy with comments as necessary.

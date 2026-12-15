@@ -42,6 +42,9 @@ HIDDEN uintptr_t g_model_orig_60;
 void dk_vt_thunk_58();
 void dk_vt_thunk_60();
 void model_vt_thunk_60();
+void menu_movement_hook(uintptr_t self);
+void nup_movement_hook(uintptr_t self);
+void nup_decided_hook(uintptr_t self, uintptr_t button);
 }
 
 extern "C" HIDDEN void* memset(void* d, int c, size_t n) {
@@ -71,6 +74,9 @@ constexpr uintptr_t kGotFsFlush = 0x2473638;
 constexpr uintptr_t kGotFsWrite = 0x2473650;
 constexpr uintptr_t kGotFsCommit = 0x2474ab8;
 constexpr uintptr_t kPltLazyStub = 0x1b7abb0;
+constexpr uintptr_t kFindPane = 0x862580;
+constexpr uintptr_t kTextAllocShort = 0x86cef8;
+constexpr uintptr_t kPartsLayoutVtable = 0x2405de8;
 constexpr uintptr_t kChangeStage = 0x14fdd70;
 constexpr uintptr_t kResetPlayerPos = 0x3cedd0;
 constexpr uintptr_t kDkVtable = 0x238d1a8;
@@ -98,6 +104,18 @@ constexpr uintptr_t kStuffItemVtable = 0x22d9f20;
 constexpr uintptr_t kStyleItemVtable = 0x22da748;
 constexpr uintptr_t kElephantStyleVtable = 0x238caa0;
 constexpr uintptr_t kTrunkRebuild = 0x140f14c;
+constexpr uintptr_t kLayoutMovement = 0x400c0;
+constexpr uintptr_t kBootMenuVtable = 0x22dc070;
+constexpr uintptr_t kPauseMenuVtable = 0x22ebe88;
+constexpr uintptr_t kNupVtable = 0x22ed220;
+constexpr uintptr_t kNupDecided = 0x11b0cc0;
+constexpr uintptr_t kIsButton = 0x18a4ba0;
+constexpr uintptr_t kDisableButton = 0x463070;
+constexpr uintptr_t kSelectButton = 0x606bf0;
+constexpr uintptr_t kNupOwned = 0x463030;
+constexpr uintptr_t kFitText = 0x5b760c;
+constexpr int kNupInfoButton = 10;
+constexpr uintptr_t kHealthVtable = 0x2391418;
 struct Sig { uintptr_t off; uint32_t word; };
 constexpr Sig kSigs[] = {
     {0x14fdd8c, 0xf9401c00},
@@ -173,8 +191,83 @@ constexpr Sig kSigs[] = {
     {0x140f14c, 0xb9402008},
     {0x140f278, 0xb9401000},
     {0x1b7abb0, 0xa9bf7bf0},
+    {0x2172d4, 0xf900f279},
+    {0x205614, 0xf9009117},
+    {0x862580, 0xd503237f},
+    {0x862598, 0x9102c000},
+    {0x8625bc, 0xf9401694},
+    {0x86cef8, 0xf9400008},
+    {0x86cf00, 0xf9409d04},
+    {0x86cf6c, 0xf940a668},
+    {0x86cf74, 0xb9409908},
+    {0x6729dc, 0xf9407408},
+    {0x6729f0, 0xf9400d13},
+    {0x18a4160, 0xf9400c08},
+    {0x18a416c, 0xf9400d00},
+    {0x18a4174, 0xf9403d08},
+    {0x18a417c, 0x39416008},
+    {0x86d254, 0x79400028},
+    {0x17055b0, 0x79400028},
     {0x1b7abb4, 0x900047d0},
     {0x2f3f2c, 0xb9400a88},
+    {0x400c0, 0xd503237f},
+    {0x400d8, 0x3944c008},
+    {0x449658, 0x3904c008},
+    {0x11b0cc0, 0xd503237f},
+    {0x11b0ce8, 0x39052009},
+    {0x11b0cf4, 0x9120d821},
+    {0x11b130c, 0x39452268},
+    {0x5b760c, 0xd503237f},
+    {0x5b7634, 0x97f19087},
+    {0x21b880, 0x910ec421},
+    {0x463030, 0xd503237f},
+    {0x463048, 0xf9412008},
+    {0x463050, 0x39402108},
+    {0x672ae0, 0x39424268},
+    {0x672afc, 0xf9404660},
+    {0x4f0b3c, 0xf9402a89},
+    {0x4f0b40, 0x9101228a},
+    {0x4f0ba4, 0x385d812b},
+    {0x4f0bac, 0xf9400934},
+    {0x212604, 0xf9404288},
+    {0x212608, 0xf9401908},
+    {0x21260c, 0x91002109},
+    {0x212610, 0xf9400908},
+    {0x21261c, 0xf940090b},
+    {0x3ee738, 0xb9004415},
+    {0x3ee4b4, 0x52800141},
+    {0x467620, 0x52800142},
+    {0x462e88, 0xf9009e75},
+    {0x462ec0, 0xf900a275},
+    {0x18a4ba0, 0xf9400008},
+    {0x18a4ba4, 0xf9400d00},
+    {0x18a4ba8, 0x17b81696},
+    {0x11b0cfc, 0x941bcfa9},
+    {0x463070, 0xd503237f},
+    {0x463088, 0xf9401914},
+    {0x4630a0, 0x2a1f03e1},
+    {0x606bf0, 0xf9407408},
+    {0x606bf4, 0xf9401900},
+    {0x606bf8, 0x14000001},
+    {0x11b12a4, 0xaa1403e0},
+    {0x246764, 0x39406268},
+    {0x246768, 0x35005768},
+    {0x247260, 0x52a84808},
+    {0x247264, 0xb9009a68},
+    {0x236464, 0x94004057},
+    {0x355888, 0xf9402915},
+    {0x3558bc, 0xbd409aa0},
+    {0x61e108, 0xf000eb88},
+    {0x61e10c, 0x91106108},
+    {0x61e118, 0xf9001281},
+    {0x61de68, 0xbd004e60},
+    {0x355e38, 0xbd404e81},
+    {0x355e3c, 0x1e213800},
+    {0x1412234, 0xf9409008},
+    {0x1412238, 0xf9401913},
+    {0x141226c, 0xbd404e61},
+    {0x1509efc, 0x91014008},
+    {0x1515198, 0xbd40e001},
 };
 const char* const kLayers[] = {
     "GroundLevelStage", "UnderLevelStage",  "LakeLevelStage",   "HillLevelStage",
@@ -337,19 +430,44 @@ bool change_stage(const char* stage) {
     return true;
 }
 
-int layer_of(const char* st) {
-    if (!st) return -1;
-    for (int i = 0; i < game::kLayerCount; i++)
-        if (str_eq(st, game::kLayers[i])) return i;
+int layer_prefix(const char* st, int& len) {
+    int best = -1;
+    len = 0;
     for (int i = 0; i < game::kLayerCount; i++) {
         const char* L = game::kLayers[i];
         int n = 0;
         while (L[n] && !(L[n] == 'L' && L[n + 1] == 'e' && L[n + 2] == 'v')) n++;
         int k = 0;
         while (k < n && st[k] == L[k]) k++;
-        if (k == n && st[n] >= 'A' && st[n] <= 'Z') return i;
+        if (k == n && n > len && st[n] >= 'A' && st[n] <= 'Z') {
+            best = i;
+            len = n;
+        }
     }
-    return -1;
+    return best;
+}
+
+int g_last_layer = -1;
+
+int layer_of(const char* st) {
+    if (!st) return -1;
+    for (int i = 0; i < game::kLayerCount; i++)
+        if (str_eq(st, game::kLayers[i])) return g_last_layer = i;
+    int len;
+    int i = layer_prefix(st, len);
+    if (i >= 0) g_last_layer = i;
+    return i;
+}
+
+bool sinkhole_layers(const char* st, int& from, int& to) {
+    const char* p = "Interval";
+    while (*p && *st == *p) { p++; st++; }
+    if (*p) return false;
+    int len;
+    from = layer_prefix(st, len);
+    if (from < 0) return false;
+    to = layer_prefix(st + len, len);
+    return to >= 0;
 }
 
 void rumble(bool ok) {
@@ -721,14 +839,21 @@ bool fly_tick(uintptr_t self) {
     return true;
 }
 
-enum Action { kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly, kShops, kTrunk, kNoSave, kDiscDupe };
+enum Action { kMenu, kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly, kShops, kTrunk, kNoSave, kDiscDupe, kHealth, kBananza };
 
 volatile bool g_free_shops = true;
 volatile bool g_shops_dirty = true;
 volatile bool g_trunk_inf;
+volatile bool g_inf_health;
+volatile bool g_inf_bananza;
 volatile bool g_no_save;
 volatile bool g_disc_dupe;
+volatile bool g_menu_req;
+volatile bool g_menu_open;
+volatile uint64_t g_menu_edges;
 volatile uint64_t g_dupe_edges;
+volatile uint64_t g_info_edges;
+volatile uint64_t g_info_seen;
 
 struct DupeTimer { bool counting; uint32_t frames; };
 DupeTimer g_dupe;
@@ -791,8 +916,15 @@ void run_action(int a) {
     }
     case kNextLayer:
     case kPrevLayer: {
-        int cur = layer_of(current_stage());
-        int next = cur < 0 ? (a == kNextLayer ? 0 : -1) : cur + (a == kNextLayer ? 1 : -1);
+        const char* st = current_stage();
+        int from, to, next;
+        if (st && sinkhole_layers(st, from, to)) {
+            next = a == kNextLayer ? to : from;
+        } else {
+            int cur = layer_of(st);
+            if (cur < 0) cur = g_last_layer;
+            next = cur < 0 ? -1 : cur + (a == kNextLayer ? 1 : -1);
+        }
         if (next < 0 || next >= game::kLayerCount) break;
         fly_cancel();
         ok = change_stage(game::kLayers[next]);
@@ -839,6 +971,9 @@ void run_action(int a) {
         if (g_free_shops) rumble(true);
         else rumble_count(1);
         return;
+    case kMenu:
+        g_menu_req = true;
+        return;
     case kDiscDupe:
         g_disc_dupe = !g_disc_dupe;
         g_dupe = {false, 0};
@@ -853,6 +988,16 @@ void run_action(int a) {
     case kTrunk:
         g_trunk_inf = !g_trunk_inf;
         if (g_trunk_inf) rumble(true);
+        else rumble_count(1);
+        return;
+    case kHealth:
+        g_inf_health = !g_inf_health;
+        if (g_inf_health) rumble(true);
+        else rumble_count(1);
+        return;
+    case kBananza:
+        g_inf_bananza = !g_inf_bananza;
+        if (g_inf_bananza) rumble(true);
         else rumble_count(1);
         return;
     case kNextSlot:
@@ -896,12 +1041,13 @@ void restore_tick() {
 }
 
 enum : uint64_t {
-    kA = 1ull << 0, kB = 1ull << 1, kX = 1ull << 2, kY = 1ull << 3, kRS = 1ull << 5, kL = 1ull << 6, kR = 1ull << 7,
+    kA = 1ull << 0, kB = 1ull << 1, kX = 1ull << 2, kLS = 1ull << 4, kY = 1ull << 3, kRS = 1ull << 5, kL = 1ull << 6, kR = 1ull << 7,
     kZL = 1ull << 8, kZR = 1ull << 9, kPlus = 1ull << 10, kMinus = 1ull << 11,
     kLeft = 1ull << 12, kUp = 1ull << 13, kRight = 1ull << 14, kDown = 1ull << 15,
 };
 constexpr uint64_t kModifier = kRS;
-constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kX | kY | kB | kZL | kZR | kPlus | kR;
+constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kZL | kZR | kLS;
+constexpr uint64_t kMenuButtons = kLeft | kUp | kRight | kDown | kA | kB;
 constexpr uint64_t kFlyButtons = kZL | kZR | kR;
 constexpr int kStateSize = 0x28;
 
@@ -931,6 +1077,10 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
         uint64_t now = ticks();
         if (g_dk_calls != s_calls) { s_calls = g_dk_calls; s_calls_tick = now; }
         g_fly_live = now - s_calls_tick < tick_freq() / 10;
+        if (g_menu_open && !held && g_fly_live && (edges & kMenuButtons))
+            __atomic_fetch_or(&g_menu_edges, edges & kMenuButtons, __ATOMIC_RELAXED);
+        if (!held && (edges & (kLeft | kRight)) && now - g_info_seen < tick_freq() / 5)
+            __atomic_fetch_or(&g_info_edges, edges & (kLeft | kRight), __ATOMIC_RELAXED);
         if (g_fly.on && !held && g_fly_live) {
             float sx = static_cast<float>(*reinterpret_cast<int32_t*>(base + 0x10)) / 32767.0f;
             float sy = static_cast<float>(*reinterpret_cast<int32_t*>(base + 0x14)) / 32767.0f;
@@ -948,6 +1098,15 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (g_fly.on && !held && g_fly_live)
         for (int i = 0; i < count; i++)
             *reinterpret_cast<uint64_t*>(base + i * kStateSize + 8) &= ~kFlyButtons;
+    static uint64_t s_menu_hold[5][2];
+    uint64_t& menu_hold = s_menu_hold[style][slot];
+    bool menu_live = g_menu_open && !held && g_fly_live;
+    if (menu_live) menu_hold = btn & kMenuButtons;
+    else menu_hold &= btn;
+    uint64_t menu_mask = (menu_live ? kMenuButtons : 0) | menu_hold;
+    if (menu_mask)
+        for (int i = 0; i < count; i++)
+            *reinterpret_cast<uint64_t*>(base + i * kStateSize + 8) &= ~menu_mask;
 
     static bool s_hold[5][2], s_used[5][2];
     static int s_inject[5][2];
@@ -978,11 +1137,7 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (pressed & kZR)    run_action(kNextSlot);
     if (pressed & kZL)    run_action(kPrevSlot);
     if (pressed & kL)     run_action(kFill);
-    if (pressed & kX)     run_action(kFly);
-    if (pressed & kY)     run_action(kShops);
-    if (pressed & kB)     run_action(kTrunk);
-    if (pressed & kPlus)  run_action(kNoSave);
-    if (pressed & kR)     run_action(kDiscDupe);
+    if (pressed & kLS)    run_action(kMenu);
 }
 
 #define NPAD_HOOK(idx, fn)                                     \
@@ -1076,9 +1231,20 @@ void patch_vtable_slot(uintptr_t slot_off, uintptr_t expect_off, uintptr_t& orig
     write_ptr(slot, reinterpret_cast<uintptr_t>(thunk));
 }
 
+void patch_class_slot(uintptr_t table, uintptr_t slot_off, uintptr_t expect_off, uintptr_t fn) {
+    uintptr_t slot = g_main + table + slot_off;
+    if (!writable(slot) || rd<uintptr_t>(slot) != g_main + expect_off) return;
+    write_ptr(slot, fn);
+}
+
 void install() {
     patch_vtable_slot(0x58, game::kDkSlot58Orig, g_dk_orig_58, dk_vt_thunk_58);
     patch_vtable_slot(0x60, game::kDkSlot60Orig, g_dk_orig_60, dk_vt_thunk_60);
+
+    patch_class_slot(game::kPauseMenuVtable, 0x30, game::kLayoutMovement, reinterpret_cast<uintptr_t>(&menu_movement_hook));
+    patch_class_slot(game::kBootMenuVtable, 0x30, game::kLayoutMovement, reinterpret_cast<uintptr_t>(&menu_movement_hook));
+    patch_class_slot(game::kNupVtable, 0x30, game::kLayoutMovement, reinterpret_cast<uintptr_t>(&nup_movement_hook));
+    patch_class_slot(game::kNupVtable, 0xd0, game::kNupDecided, reinterpret_cast<uintptr_t>(&nup_decided_hook));
 
     NpadFn volatile real[5] = {&sdk_npad_dual, &sdk_npad_fullkey, &sdk_npad_left, &sdk_npad_right, &sdk_npad_handheld};
     for (int i = 0; i < 5; i++) {
@@ -1259,6 +1425,38 @@ uintptr_t trunk_queue(uintptr_t dk) {
     return q;
 }
 
+void health_tick(uintptr_t dk) {
+    if (!g_inf_health || !readable(dk, 0x128)) return;
+    uintptr_t parts = rd<uintptr_t>(dk + 0x120);
+    if (!readable(parts, 0x38)) return;
+    uintptr_t hp = rd<uintptr_t>(parts + 0x30);
+    if (!readable(hp, 0x58) || rd<uintptr_t>(hp) != g_main + game::kHealthVtable || rd<uintptr_t>(hp + 0x20) != dk) return;
+    if (rd<float>(hp + 0x4c) > 0.0f) *reinterpret_cast<volatile float*>(hp + 0x4c) = 0.0f;
+}
+
+void bananza_tick(uintptr_t dk) {
+    static int s_frames;
+    if (!g_inf_bananza || ++s_frames < 10) return;
+    s_frames = 0;
+    uintptr_t v = rd<uintptr_t>(dk + 0x50);
+    if (!in_main(v) || rd<uintptr_t>(v + 0x10) != g_main + game::kSceneInfoGetter) return;
+    uintptr_t si = rd<uintptr_t>(dk + 0x50 + 0xb8);
+    if (!si || !readable(si + 0x30, 8)) return;
+    uintptr_t holder = rd<uintptr_t>(si + 0x30);
+    if (!holder || !readable(holder + 0xe0, 8)) return;
+    reinterpret_cast<void (*)(uintptr_t)>(g_main + game::kFillBananergy)(dk);
+}
+
+void bananza_timer_tick(uintptr_t dk) {
+    if (!g_inf_bananza || !readable(dk, 0x128)) return;
+    uintptr_t parts = rd<uintptr_t>(dk + 0x120);
+    if (!readable(parts, 0x58)) return;
+    uintptr_t sm = rd<uintptr_t>(parts + 0x50);
+    if (!readable(sm, 0xa0) || !in_main(rd<uintptr_t>(sm)) || !rd<uint8_t>(sm + 0x18)) return;
+    float t = rd<float>(sm + 0x98);
+    if (t >= 0.0f && t < 48.0f) *reinterpret_cast<volatile float*>(sm + 0x98) = 48.0f;
+}
+
 void trunk_tick(uintptr_t dk) {
     uintptr_t q = g_trunk_inf ? trunk_queue(dk) : 0;
     if (!q) { g_trunk.q = 0; return; }
@@ -1283,7 +1481,7 @@ void shops_tick(uintptr_t dk) {
 }
 
 namespace {
-void disc_dupe_tick() {			//Dupe Assist made by Wolfram
+void disc_dupe_tick() {
     uint64_t p = __atomic_exchange_n(&g_dupe_edges, 0, __ATOMIC_RELAXED);
     if (!g_disc_dupe) return;
     if (!g_dupe.counting) {
@@ -1301,11 +1499,384 @@ void disc_dupe_tick() {			//Dupe Assist made by Wolfram
 }
 }
 
+namespace {
+struct MenuItem { const char16_t* name; Action act; volatile bool* on; };
+const MenuItem kMenuItems[] = {
+    {u"Levitate", kFly, &g_fly.on},
+    {u"Infinite health", kHealth, &g_inf_health},
+    {u"Infinite Bananza", kBananza, &g_inf_bananza},
+    {u"Free shops", kShops, &g_free_shops},
+    {u"Infinite trunk", kTrunk, &g_trunk_inf},
+    {u"No saving", kNoSave, &g_no_save},
+    {u"Disc dupe trainer", kDiscDupe, &g_disc_dupe},
+};
+constexpr int kMenuCount = sizeof(kMenuItems) / sizeof(kMenuItems[0]);
+constexpr int kMenuText = 256;
+
+struct Menu {
+    int cursor;
+    uintptr_t pane;
+    char16_t saved[kMenuText];
+    int saved_len;
+    char16_t text[kMenuText];
+    int len;
+};
+Menu g_menu;
+
+uintptr_t hint_pane(uintptr_t dk) {
+    uintptr_t si = rd<uintptr_t>(dk + 0x108);
+    if (!readable(si, 0x70)) return 0;
+    uintptr_t h = rd<uintptr_t>(si + 0x68);
+    if (!readable(h, 0x18) || rd<uint32_t>(h + 0x8) <= 12) return 0;
+    uintptr_t objs = rd<uintptr_t>(h + 0x10);
+    if (!readable(objs + 12 * 8, 8)) return 0;
+    uintptr_t lh = rd<uintptr_t>(objs + 12 * 8);
+    if (!readable(lh, 0x128) || rd<uintptr_t>(lh) != g_main + game::kLayoutHolderVtable) return 0;
+    uintptr_t hud = rd<uintptr_t>(lh + 0x120);
+    if (!readable(hud, 0x1e8)) return 0;
+    uintptr_t actor = rd<uintptr_t>(hud + 0x1e0);
+    if (!readable(actor, 0xf0) || rd<uintptr_t>(actor) != g_main + game::kPartsLayoutVtable) return 0;
+    uintptr_t keeper = rd<uintptr_t>(actor + 0xe8);
+    if (!readable(keeper, 0x20)) return 0;
+    uintptr_t layout = rd<uintptr_t>(keeper + 0x18);
+    if (!readable(layout, 0x20)) return 0;
+    uintptr_t root = rd<uintptr_t>(layout + 0x18);
+    if (!readable(root, 0x118) || !in_main(rd<uintptr_t>(root))) return 0;
+    uintptr_t find = rd<uintptr_t>(rd<uintptr_t>(root) + 0x78);
+    if (find != g_main + game::kFindPane) return 0;
+    uintptr_t p = reinterpret_cast<uintptr_t (*)(uintptr_t, const char*, bool)>(find)(root, "T_Hint_00", true);
+    if (!readable(p, 0x118) || !in_main(rd<uintptr_t>(p))) return 0;
+    uintptr_t vt = rd<uintptr_t>(p);
+    if (!readable(vt + 0x148, 8) || rd<uintptr_t>(vt + 0x130) != g_main + game::kTextAllocShort) return 0;
+    if (!in_main(rd<uintptr_t>(vt + 0x148)) || !rd<uintptr_t>(p + 0xf0) || rd<uint8_t>(p + 0x117)) return 0;
+    return p;
+}
+
+int text_room(uintptr_t p) {
+    int room = rd<uint16_t>(p + 0x110) - 1;
+    uintptr_t draw = rd<uintptr_t>(p + 0x148);
+    if (!readable(draw, 0xa0)) return 0;
+    int glyphs = rd<int32_t>(draw + 0x98);
+    return glyphs < room ? glyphs : room;
+}
+
+void text_set(uintptr_t p, const char16_t* t) {
+    uintptr_t vt = rd<uintptr_t>(p);
+    reinterpret_cast<uint16_t (*)(uintptr_t, const char16_t*, uint16_t)>(rd<uintptr_t>(vt + 0x148))(p, t, 0);
+}
+
+void put(const char16_t* s) {
+    while (*s && g_menu.len < kMenuText - 1) g_menu.text[g_menu.len++] = *s++;
+}
+
+void menu_build(int room) {
+    const MenuItem& it = kMenuItems[g_menu.cursor];
+    char16_t num[3] = {char16_t(u'1' + g_menu.cursor), 0, 0};
+    char16_t total[3] = {char16_t(u'0' + kMenuCount), 0, 0};
+    g_menu.len = 0;
+    put(u"practone  ");
+    put(num);
+    put(u"/");
+    put(total);
+    put(u"\n");
+    put(it.name);
+    put(*it.on ? u": On" : u": Off");
+    int keep = g_menu.len;
+    put(u"\nA: toggle   B: close");
+    if (g_menu.len > room) g_menu.len = keep;
+    if (g_menu.len > room) g_menu.len = room > 0 ? room : 0;
+    g_menu.text[g_menu.len] = 0;
+}
+
+bool menu_shown(uintptr_t p) {
+    if (rd<uint16_t>(p + 0x112) != g_menu.len) return false;
+    uintptr_t buf = rd<uintptr_t>(p + 0xd8);
+    if (!readable(buf, g_menu.len * 2 + 2)) return false;
+    for (int i = 0; i < g_menu.len; i++)
+        if (rd<char16_t>(buf + i * 2) != g_menu.text[i]) return false;
+    return true;
+}
+
+void menu_close() {
+    uintptr_t p = g_menu.pane;
+    if (p && readable(p, 0x118) && menu_shown(p)) {
+        g_menu.saved[g_menu.saved_len] = 0;
+        text_set(p, g_menu.saved);
+    }
+    g_menu.pane = 0;
+    g_menu_open = false;
+}
+
+void menu_tick(uintptr_t dk) {
+    bool req = g_menu_req;
+    g_menu_req = false;
+    uint64_t e = __atomic_exchange_n(&g_menu_edges, 0, __ATOMIC_RELAXED);
+    if (req && g_menu_open) { menu_close(); return; }
+    if (!req && !g_menu_open) return;
+    uintptr_t p = hint_pane(dk);
+    if (!p) {
+        if (req) rumble(false);
+        g_menu_open = false;
+        g_menu.pane = 0;
+        return;
+    }
+    if (p != g_menu.pane) {
+        uintptr_t buf = rd<uintptr_t>(p + 0xd8);
+        int n = rd<uint16_t>(p + 0x112);
+        if (n >= kMenuText || !readable(buf, n * 2 + 2)) n = 0;
+        for (int i = 0; i < n; i++) g_menu.saved[i] = rd<char16_t>(buf + i * 2);
+        g_menu.saved_len = n;
+        g_menu.pane = p;
+        g_menu_open = true;
+    }
+    if (e & kB) { menu_close(); return; }
+    if (e & (kUp | kLeft)) g_menu.cursor = (g_menu.cursor + kMenuCount - 1) % kMenuCount;
+    if (e & (kDown | kRight)) g_menu.cursor = (g_menu.cursor + 1) % kMenuCount;
+    if (e & kA) run_action(kMenuItems[g_menu.cursor].act);
+    menu_build(text_room(p));
+    *reinterpret_cast<volatile uint8_t*>(p + 0x58) |= 1;
+    if (!menu_shown(p)) text_set(p, g_menu.text);
+}
+}
+
+namespace {
+#define PRACTONE_VERSION u"0.3"
+
+struct InfoPage { const char16_t* box[3]; };
+const InfoPage kInfoPages[] = {
+    {{u"practone " PRACTONE_VERSION u"\nSpeedrun practice mod",
+      u"Hold R3 and press L3 while\nplaying to open the mod menu.",
+      u"Made for Donkey Kong Bananza 3.2.0"}},
+    {{u"Made by B-Frawg\nTested by GD Husky",
+      u"README help from TrulyOmega\nContribution Guidelines by Crazy Dog",
+      u"Disc dupe trainer code by Wolfram"}},
+    {{u"DK Bananza Speedrunning\ndiscord.gg/XCuprYFgZ5",
+      u"Bananza Modding Hub\ndiscord.gg/u7rp6BJsd5",
+      u"Updates: github.com/B-Frawg/practone"}},
+};
+constexpr int kInfoPageCount = sizeof(kInfoPages) / sizeof(kInfoPages[0]);
+const char* const kInfoBoxes[3] = {"T_Note_00", "T_Note_01", "T_CareText_00"};
+const char* const kButtonTexts[3] = {"T_Content_00", "T_Select_00", "T_Decide_00"};
+const char* const kInfoHidden[] = {"P_NupLogo_00"};
+
+struct Info { uintptr_t actor; uint64_t last; int page; bool owned; int refit; };
+Info g_info;
+
+uintptr_t actor_layout(uintptr_t actor) {
+    if (!readable(actor, 0xf0)) return 0;
+    uintptr_t keeper = rd<uintptr_t>(actor + 0xe8);
+    if (!readable(keeper, 0x20)) return 0;
+    uintptr_t layout = rd<uintptr_t>(keeper + 0x18);
+    if (!readable(layout, 0x98) || !in_main(rd<uintptr_t>(layout))) return 0;
+    return layout;
+}
+
+uintptr_t find_pane(uintptr_t layout, const char* name) {
+    uintptr_t root = rd<uintptr_t>(layout + 0x18);
+    if (!readable(root, 0x118) || !in_main(rd<uintptr_t>(root))) return 0;
+    uintptr_t find = rd<uintptr_t>(rd<uintptr_t>(root) + 0x78);
+    if (find != g_main + game::kFindPane) return 0;
+    uintptr_t p = reinterpret_cast<uintptr_t (*)(uintptr_t, const char*, bool)>(find)(root, name, true);
+    if (!readable(p, 0x118) || !in_main(rd<uintptr_t>(p))) return 0;
+    return p;
+}
+
+uintptr_t find_text(uintptr_t layout, const char* name) {
+    uintptr_t p = find_pane(layout, name);
+    if (!p) return 0;
+    uintptr_t vt = rd<uintptr_t>(p);
+    if (!readable(vt + 0x148, 8) || rd<uintptr_t>(vt + 0x130) != g_main + game::kTextAllocShort) return 0;
+    if (!in_main(rd<uintptr_t>(vt + 0x148)) || !rd<uintptr_t>(p + 0xf0) || rd<uint8_t>(p + 0x117)) return 0;
+    return p;
+}
+
+uintptr_t part_layout(uintptr_t layout, const char* name) {
+    uintptr_t end = layout + 0x48;
+    uintptr_t node = rd<uintptr_t>(layout + 0x50);
+    for (int i = 0; i < 64 && node != end && readable(node - 0x28, 0x40); i++, node = rd<uintptr_t>(node + 8)) {
+        int k = 0;
+        while (k < 0x27 && name[k] && rd<char>(node - 0x28 + k) == name[k]) k++;
+        if (name[k] || rd<char>(node - 0x28 + k)) continue;
+        uintptr_t sub = rd<uintptr_t>(node + 0x10);
+        return readable(sub, 0x98) && in_main(rd<uintptr_t>(sub)) ? sub : 0;
+    }
+    return 0;
+}
+
+void refit(uintptr_t layout) {
+    auto fit = reinterpret_cast<void (*)(uintptr_t, uintptr_t)>(g_main + game::kFitText);
+    uint8_t f = rd<uint8_t>(layout + 0x90);
+    if (f & 1) fit(layout, rd<uintptr_t>(layout + 0x18));
+    if (!(f & 4)) return;
+    uintptr_t parent = rd<uintptr_t>(layout + 0x88);
+    if (readable(parent, 0x98) && in_main(rd<uintptr_t>(parent))) fit(parent, rd<uintptr_t>(parent + 0x18));
+}
+
+int ustr_len(const char16_t* s) {
+    int n = 0;
+    while (s[n]) n++;
+    return n;
+}
+
+bool text_is(uintptr_t p, const char16_t* s, int n) {
+    if (rd<uint16_t>(p + 0x112) != n) return false;
+    uintptr_t buf = rd<uintptr_t>(p + 0xd8);
+    if (!readable(buf, n * 2 + 2)) return false;
+    for (int i = 0; i < n; i++)
+        if (rd<char16_t>(buf + i * 2) != s[i]) return false;
+    return true;
+}
+
+bool put_text(uintptr_t p, const char16_t* s) {
+    char16_t out[160];
+    int room = text_room(p);
+    if (room <= 0) return false;
+    if (room > 159) room = 159;
+    int n = ustr_len(s);
+    if (n > room) {
+        int cut = room;
+        while (cut > 0 && s[cut] != u'\n') cut--;
+        n = cut > 0 ? cut : room;
+    }
+    if (n < 0) n = 0;
+    for (int i = 0; i < n; i++) out[i] = s[i];
+    out[n] = 0;
+    if (text_is(p, out, n)) return false;
+    text_set(p, out);
+    return true;
+}
+
+bool put_label(uintptr_t layout, const char16_t* s, int min_room, const char16_t* fallback) {
+    bool changed = false;
+    for (int i = 0; i < 3; i++) {
+        uintptr_t t = find_text(layout, kButtonTexts[i]);
+        if (t && put_text(t, text_room(t) >= min_room ? s : fallback)) changed = true;
+    }
+    if (changed) refit(layout);
+    return changed;
+}
+
+void put_num(char16_t*& o, int v) {
+    if (v >= 10) *o++ = char16_t(u'0' + v / 10);
+    *o++ = char16_t(u'0' + v % 10);
+}
+
+void info_render(uintptr_t m) {
+    uintptr_t layout = actor_layout(m);
+    if (!layout) return;
+    const InfoPage& page = kInfoPages[g_info.page];
+    bool changed = false;
+    for (int i = 0; i < 3; i++) {
+        uintptr_t p = find_text(layout, kInfoBoxes[i]);
+        if (p && put_text(p, page.box[i])) changed = true;
+    }
+    for (const char* name : kInfoHidden) {
+        uintptr_t pane = find_pane(layout, name);
+        if (pane) *reinterpret_cast<volatile uint8_t*>(pane + 0x58) &= ~1;
+    }
+    if (changed) g_info.refit = 4;
+    if (g_info.refit > 0) {
+        g_info.refit--;
+        refit(layout);
+    }
+
+    uintptr_t btn = rd<uintptr_t>(m + 0x138);
+    if (!readable(btn, 0xf0) || rd<uintptr_t>(btn) != g_main + game::kPartsLayoutVtable) return;
+    uintptr_t blayout = actor_layout(btn);
+    if (!blayout) return;
+    char16_t label[32];
+    char16_t* o = label;
+    for (const char16_t* h = u"< Page "; *h;) *o++ = *h++;
+    put_num(o, g_info.page + 1);
+    *o++ = u'/';
+    put_num(o, kInfoPageCount);
+    *o++ = u' ';
+    *o++ = u'>';
+    *o = 0;
+    put_label(blayout, label, 0, label);
+}
+
+void info_turn(int step) {
+    g_info.page = (g_info.page + kInfoPageCount + step) % kInfoPageCount;
+}
+
+void info_tick(uintptr_t m) {
+    if (!readable(m, 0x150) || !rd<uint8_t>(m + 0x130)) return;
+    uint64_t now = ticks();
+    bool fresh = m != g_info.actor || now - g_info.last > tick_freq() / 5;
+    g_info.actor = m;
+    g_info.last = now;
+    g_info_seen = now;
+    uint64_t e = __atomic_exchange_n(&g_info_edges, 0, __ATOMIC_RELAXED);
+    if (fresh) {
+        g_info.page = 0;
+        g_info.owned = reinterpret_cast<bool (*)(uintptr_t)>(g_main + game::kNupOwned)(m + 0x48);
+        e = 0;
+        if (!g_info.owned && readable(rd<uintptr_t>(m + 0xe8), 0x38)) {
+            reinterpret_cast<void (*)(uintptr_t, const char*)>(g_main + game::kDisableButton)(m, "L_Btn_00");
+            reinterpret_cast<void (*)(uintptr_t, const char*)>(g_main + game::kSelectButton)(m, "L_Btn_01");
+        }
+    }
+    if (e & kLeft) info_turn(-1);
+    if (e & kRight) info_turn(1);
+    info_render(m);
+}
+
+void rename_info_button(uintptr_t actor) {
+    if (!readable(actor, 0x140) || !rd<uint8_t>(actor + 0x130)) return;
+    uintptr_t layout = actor_layout(actor);
+    if (!layout) return;
+    uintptr_t list = rd<uintptr_t>(layout + 0x80);
+    if (!readable(list, 0x38)) return;
+    uintptr_t h = rd<uintptr_t>(list + 0x30);
+    if (!readable(h, 0x18)) return;
+    uintptr_t node = rd<uintptr_t>(h + 0x10);
+    for (int i = 0; i < 16 && node != h + 8 && readable(node - 8, 0x48); i++, node = rd<uintptr_t>(node + 8)) {
+        if (rd<int32_t>(node - 8 + 0x44) != game::kNupInfoButton) continue;
+        uintptr_t name = rd<uintptr_t>(node + 0x10);
+        if (!readable(name, 0x20)) continue;
+        uintptr_t sub = part_layout(layout, reinterpret_cast<const char*>(name));
+        if (sub) put_label(sub, u"Mod Info", 8, u"Mod");
+    }
+}
+}
+
+extern "C" HIDDEN void menu_movement_hook(uintptr_t self) {
+    reinterpret_cast<void (*)(uintptr_t)>(g_main + game::kLayoutMovement)(self);
+    if (g_version_ok) rename_info_button(self);
+}
+
+extern "C" HIDDEN void nup_movement_hook(uintptr_t self) {
+    reinterpret_cast<void (*)(uintptr_t)>(g_main + game::kLayoutMovement)(self);
+    if (g_version_ok) info_tick(self);
+}
+
+extern "C" HIDDEN void nup_decided_hook(uintptr_t self, uintptr_t button) {
+    auto is_button = reinterpret_cast<bool (*)(uintptr_t, const char*)>(g_main + game::kIsButton);
+    if (!g_version_ok || is_button(button, "L_Btn_01")) {
+        reinterpret_cast<void (*)(uintptr_t, uintptr_t)>(g_main + game::kNupDecided)(self, button);
+        return;
+    }
+    *reinterpret_cast<volatile uint8_t*>(self + 0x148) = 1;
+}
+
+void layer_watch() {
+    static int s_frames;
+    if (++s_frames < 30) return;
+    s_frames = 0;
+    refresh_scene_from_dk();
+    layer_of(current_stage());
+}
+
 extern "C" HIDDEN void dk_movement_hook(uintptr_t self) {
+    if (g_version_ok && is_dk(self)) layer_watch();
+    if (g_version_ok && is_dk(self) && readable(self, 0x110)) menu_tick(self);
     if (g_version_ok && is_dk(self)) disc_dupe_tick();
     if (g_version_ok) { shops_tick(self); trunk_tick(self); }
+    if (g_version_ok && is_dk(self)) { health_tick(self); bananza_tick(self); }
     if (g_version_ok && fly_tick(self)) return;
     reinterpret_cast<void (*)(uintptr_t)>(g_dk_orig_58)(self);
+    if (g_version_ok && is_dk(self)) bananza_timer_tick(self);
 }
 
 extern "C" HIDDEN void dk_calcanim_hook(uintptr_t self) {

@@ -1503,12 +1503,12 @@ namespace {
 struct MenuItem { const char16_t* name; Action act; volatile bool* on; };
 const MenuItem kMenuItems[] = {
     {u"Levitate", kFly, &g_fly.on},
-    {u"Infinite health", kHealth, &g_inf_health},
+    {u"Infinite Health", kHealth, &g_inf_health},
     {u"Infinite Bananza", kBananza, &g_inf_bananza},
-    {u"Free shops", kShops, &g_free_shops},
-    {u"Infinite trunk", kTrunk, &g_trunk_inf},
-    {u"No saving", kNoSave, &g_no_save},
-    {u"Disc dupe trainer", kDiscDupe, &g_disc_dupe},
+    {u"Free Shops", kShops, &g_free_shops},
+    {u"Infinite Trunk", kTrunk, &g_trunk_inf},
+    {u"No Autosaving", kNoSave, &g_no_save},
+    {u"Disc Dupe Trainer", kDiscDupe, &g_disc_dupe},
 };
 constexpr int kMenuCount = sizeof(kMenuItems) / sizeof(kMenuItems[0]);
 constexpr int kMenuText = 256;
@@ -1574,7 +1574,7 @@ void menu_build(int room) {
     char16_t num[3] = {char16_t(u'1' + g_menu.cursor), 0, 0};
     char16_t total[3] = {char16_t(u'0' + kMenuCount), 0, 0};
     g_menu.len = 0;
-    put(u"practone  ");
+    put(u"Practone ");
     put(num);
     put(u"/");
     put(total);

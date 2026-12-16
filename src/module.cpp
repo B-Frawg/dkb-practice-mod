@@ -20,10 +20,6 @@ NPAD_IMPORT(sdk_npad_fullkey,  "_ZN2nn3hid13GetNpadStatesEPNS0_16NpadFullKeyStat
 NPAD_IMPORT(sdk_npad_left,     "_ZN2nn3hid13GetNpadStatesEPNS0_16NpadJoyLeftStateEiRKj");
 NPAD_IMPORT(sdk_npad_right,    "_ZN2nn3hid13GetNpadStatesEPNS0_17NpadJoyRightStateEiRKj");
 NPAD_IMPORT(sdk_npad_handheld, "_ZN2nn3hid13GetNpadStatesEPNS0_17NpadHandheldStateEiRKj");
-extern "C" void sdk_vib_mixer_onsr(void* self, float* out, void* inputs)
-    __asm__("_ZN2nn3hid14VibrationMixer20OnNextSampleRequiredEPNS0_14VibrationValueEPNS_4util13IntrusiveListINS0_23VibrationNodeConnectionENS4_27IntrusiveListBaseNodeTraitsIS6_S6_EEEE");
-extern "C" void sdk_vib_player_onsr(void* self, float* out, void* inputs)
-    __asm__("_ZN2nn3hid15VibrationPlayer20OnNextSampleRequiredEPNS0_14VibrationValueEPNS_4util13IntrusiveListINS0_23VibrationNodeConnectionENS4_27IntrusiveListBaseNodeTraitsIS6_S6_EEEE");
 extern "C" {
 uint32_t sdk_fs_open(uintptr_t* out, const char* path, int mode) __asm__("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci");
 void sdk_fs_close(uintptr_t h) __asm__("_ZN2nn2fs9CloseFileENS0_10FileHandleE");
@@ -45,6 +41,8 @@ void model_vt_thunk_60();
 void menu_movement_hook(uintptr_t self);
 void nup_movement_hook(uintptr_t self);
 void nup_decided_hook(uintptr_t self, uintptr_t button);
+void cam_hook(uintptr_t poser, uintptr_t cam);
+void cam_hook_alt(uintptr_t poser, uintptr_t cam);
 }
 
 extern "C" HIDDEN void* memset(void* d, int c, size_t n) {
@@ -65,8 +63,6 @@ namespace game {
 constexpr uintptr_t kMainSize = 0x2810000;
 constexpr uintptr_t kNnMain = 0x5bdef0;
 constexpr uintptr_t kGotNpad[5] = {0x24734f0, 0x24734f8, 0x2473500, 0x2473508, 0x2473510};
-constexpr uintptr_t kGotVibMixerOnsr = 0x2474460;
-constexpr uintptr_t kGotVibPlayerOnsr = 0x2474478;
 constexpr uintptr_t kGotFsOpen = 0x2473620;
 constexpr uintptr_t kGotFsSetSize = 0x2473628;
 constexpr uintptr_t kGotFsClose = 0x2473630;
@@ -116,6 +112,21 @@ constexpr uintptr_t kNupOwned = 0x463030;
 constexpr uintptr_t kFitText = 0x5b760c;
 constexpr int kNupInfoButton = 10;
 constexpr uintptr_t kHealthVtable = 0x2391418;
+constexpr uintptr_t kSkillLevel = 0x37eca0;
+constexpr uintptr_t kElephantLevelParams = 0x140ea3c;
+constexpr uintptr_t kParamInt = 0x13df92c;
+constexpr int kBreathSkill = 0x1c;
+constexpr uintptr_t kSetIntArray = 0x181115c;
+constexpr uint32_t kSkillHash = 0x511eb0de;
+constexpr uintptr_t kMakeLookAtCamera = 0x21961c;
+constexpr uintptr_t kMakeLookAtCameraAlt = 0x3774c8;
+constexpr uintptr_t kPoserVtables[] = {
+    0x22a0d10, 0x238b358, 0x2398750, 0x23f4408, 0x241c560, 0x241c750, 0x241ca60, 0x241cc50,
+    0x241ce40, 0x241d030, 0x241d220, 0x241d590, 0x241dbe8, 0x241ddd8, 0x241dff8, 0x241e1e8,
+    0x241e3d8, 0x241e5c8, 0x241e7b8, 0x241e9a8, 0x241eb98, 0x241ede8, 0x241efd8, 0x241f1c8,
+    0x241f3e8, 0x241f658, 0x241f8a8, 0x2420188, 0x2420380, 0x2420578, 0x2420770, 0x24209f8,
+    0x2420cc8,
+};
 struct Sig { uintptr_t off; uint32_t word; };
 constexpr Sig kSigs[] = {
     {0x14fdd8c, 0xf9401c00},
@@ -257,6 +268,63 @@ constexpr Sig kSigs[] = {
     {0x236464, 0x94004057},
     {0x355888, 0xf9402915},
     {0x3558bc, 0xbd409aa0},
+    {0x406f58, 0xb9415008},
+    {0x406f5c, 0x71001d1f},
+    {0x40650c, 0x52800741},
+    {0x4065fc, 0x94000257},
+    {0x406600, 0x37002ca0},
+    {0x14120a8, 0x7100e91f},
+    {0x14120b0, 0x52803a08},
+    {0x140eac4, 0xd503237f},
+    {0x140ead4, 0xf9400408},
+    {0x140eae8, 0x52800388},
+    {0x140eaf4, 0x97bdc06b},
+    {0x140eb00, 0x97ffffcf},
+    {0x140eb04, 0x97ff438a},
+    {0x140eb08, 0xb9400000},
+    {0x140ea3c, 0xd503237f},
+    {0x140ea4c, 0x7100083f},
+    {0x13df92c, 0xd503237f},
+    {0x13df93c, 0x39420408},
+    {0x13df948, 0x9101c260},
+    {0x147db38, 0x97fe43e3},
+    {0x147dc98, 0x97b5ba5e},
+    {0x37eca0, 0xd503237f},
+    {0x150a420, 0x39484008},
+    {0x150a444, 0xf9400660},
+    {0x150a448, 0x52961bc2},
+    {0x150a44c, 0x72aa23c2},
+    {0x150a458, 0x940c1b41},
+    {0x150a460, 0x39004268},
+    {0x181115c, 0x340006e2},
+    {0x181117c, 0xf940a008},
+    {0x1811284, 0x9400516a},
+    {0x37ecc8, 0xf9405c08},
+    {0x37eccc, 0xf9401900},
+    {0x247618, 0x91014288},
+    {0x247624, 0x528000e9},
+    {0x247634, 0x9404dd9b},
+    {0x22d0cb0, 0x50487861},
+    {0x22d0e98, 0x6870656c},
+    {0x22d0f30, 0x6e530000},
+    {0x21961c, 0xd503237f},
+    {0x219634, 0x94060337},
+    {0x219644, 0xf9402508},
+    {0x21964c, 0xf9405a88},
+    {0x219650, 0xf9403108},
+    {0x219654, 0x39402d08},
+    {0x3774c8, 0xd503237f},
+    {0x3774e0, 0x94008b8c},
+    {0x39a318, 0xb9004029},
+    {0x39a31c, 0xf9001c28},
+    {0x39a32c, 0xfd003020},
+    {0x39a338, 0xfd003420},
+    {0x39a344, 0xfd003820},
+    {0x39a3d4, 0x2d0a0022},
+    {0x39a3dc, 0xbd005820},
+    {0x4d6d68, 0xf9406508},
+    {0x4d6d7c, 0xf9406908},
+    {0x4d6d80, 0xd63f0100},
     {0x61e108, 0xf000eb88},
     {0x61e10c, 0x91106108},
     {0x61e118, 0xf9001281},
@@ -285,7 +353,6 @@ struct Vec3 { float x, y, z; };
 using ChangeStageFn = void (*)(uintptr_t, const char*, const char*);
 using ResetPositionFn = void (*)(uintptr_t, const Vec3*);
 using NpadFn = int (*)(void*, int, const uint32_t*);
-using OnsrFn = void (*)(void*, float*, void*);
 
 uintptr_t g_main;
 bool g_version_ok;
@@ -301,6 +368,9 @@ struct Fly { volatile bool on; uintptr_t dk; Vec3 pos; Vec3 base_off; bool base_
 volatile int g_fly_req;
 volatile float g_fly_lx, g_fly_ly, g_fly_vert;
 volatile bool g_fly_fast;
+volatile bool g_freecam;
+volatile float g_fc_lx, g_fc_ly, g_fc_rx, g_fc_ry, g_fc_vert;
+volatile bool g_fc_fast, g_fc_exit;
 constexpr int kMaxSensors = 64;
 uintptr_t g_fly_sensors[kMaxSensors];
 int g_fly_sensor_count;
@@ -313,18 +383,9 @@ struct Restore {
     Vec3 pos;
 } g_restore;
 
-const char* g_rumble_pattern;
-int g_rumble_step;
-bool g_rumble_on;
-volatile bool g_mod_held;
-char g_count_pattern[kSlots * 12 + 1];
-const float kVibOn[4] = {1.0f, 160.0f, 1.0f, 320.0f};
 
 NpadFn g_real_npad[5];
-OnsrFn g_real_mixer_onsr, g_real_player_onsr;
 
-struct CapSave { void* self; float cap; };
-CapSave g_caps[4];
 
 template <typename T> T rd(uintptr_t a) { return *reinterpret_cast<volatile const T*>(a); }
 
@@ -459,71 +520,24 @@ int layer_of(const char* st) {
     return i;
 }
 
-bool sinkhole_layers(const char* st, int& from, int& to) {
+bool sinkhole_name(const char* st) {
+    if (!st) return false;
     const char* p = "Interval";
     while (*p && *st == *p) { p++; st++; }
-    if (*p) return false;
-    int len;
-    from = layer_prefix(st, len);
-    if (from < 0) return false;
-    to = layer_prefix(st + len, len);
-    return to >= 0;
+    return !*p;
 }
 
-void rumble(bool ok) {
-    g_rumble_pattern = ok ? "111111111111111111111111" : "111111111111000000000111111111111";
-    g_rumble_step = 0;
-}
-
-void rumble_count(int n) {
-    int k = 0;
-    for (int i = 0; i < n && k + 12 <= (int)sizeof(g_count_pattern) - 1; i++)
-        for (int j = 0; j < 12; j++) g_count_pattern[k++] = j < 6 ? '1' : '0';
-    g_count_pattern[k] = 0;
-    g_rumble_pattern = g_count_pattern;
-    g_rumble_step = 0;
-}
-
-void rumble_tick() {
-    if (!g_rumble_pattern) return;
-    char c = g_rumble_pattern[g_rumble_step];
-    if (!c) {
-        g_rumble_pattern = nullptr;
-        g_rumble_on = false;
-        return;
-    }
-    g_rumble_on = c == '1';
-    g_rumble_step++;
-}
-
-void apply_rumble_override(float* out) {
-    if (!out) return;
-    if (g_rumble_pattern && g_rumble_on) {
-        out[0] = kVibOn[0]; out[1] = kVibOn[1]; out[2] = kVibOn[2]; out[3] = kVibOn[3];
-    } else if (g_mod_held || g_rumble_pattern) {
-        out[0] = 0.0f; out[2] = 0.0f;
-    }
-}
-
-void hook_mixer_onsr(void* self, float* out, void* inputs) {
-    g_real_mixer_onsr(self, out, inputs);
-    float* cap = reinterpret_cast<float*>(static_cast<uint8_t*>(self) + 0x48);
-    bool pulse = g_rumble_pattern && g_rumble_on;
-    CapSave* slot = nullptr;
-    for (auto& c : g_caps) if (c.self == self) slot = &c;
-    if (pulse) {
-        if (!slot) for (auto& c : g_caps) if (!c.self) { c.self = self; c.cap = *cap; slot = &c; break; }
-        if (slot) *cap = 1.0f;
-    } else if (slot) {
-        *cap = slot->cap;
-        slot->self = nullptr;
-    }
-    apply_rumble_override(out);
-}
-
-void hook_player_onsr(void* self, float* out, void* inputs) {
-    g_real_player_onsr(self, out, inputs);
-    apply_rumble_override(out);
+bool in_sinkhole() {
+    uintptr_t dk = current_dk();
+    if (!dk) return false;
+    uintptr_t si = rd<uintptr_t>(dk + 0x108);
+    if (!readable(si, 0x70)) return false;
+    uintptr_t h = rd<uintptr_t>(si + 0x68);
+    if (!readable(h, 0x18) || rd<uint32_t>(h + 0x8) <= 0x3a) return false;
+    uintptr_t objs = rd<uintptr_t>(h + 0x10);
+    if (!readable(objs + 0x3a * 8, 8)) return false;
+    uintptr_t state = rd<uintptr_t>(objs + 0x3a * 8);
+    return readable(state, 0x158) && in_main(rd<uintptr_t>(state)) && rd<int32_t>(state + 0x150) == 7;
 }
 
 float fsqrt(float v) { float r; asm("fsqrt %s0, %s1" : "=w"(r) : "w"(v)); return r; }
@@ -786,9 +800,6 @@ bool fly_tick(uintptr_t self) {
                 clear_velocity(self);
                 fly_sensors_off(self);
                 g_fly.on = true;
-                rumble(true);
-            } else {
-                rumble(false);
             }
         } else if (req == 2 && g_fly.on) {
             g_fly.on = false;
@@ -798,7 +809,6 @@ bool fly_tick(uintptr_t self) {
                 fly_sensors_on();
             }
             g_fly_sensor_count = 0;
-            rumble_count(1);
             return false;
         }
     }
@@ -839,51 +849,77 @@ bool fly_tick(uintptr_t self) {
     return true;
 }
 
-enum Action { kMenu, kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFill, kFly, kShops, kTrunk, kNoSave, kDiscDupe, kHealth, kBananza };
+enum Action { kMenu, kSave, kLoad, kReset, kNextLayer, kPrevLayer, kResetToSaved, kNextSlot, kPrevSlot, kFly, kFlyKey, kShops, kTrunk, kNoSave, kDiscDupe, kHealth, kBananza, kBreath, kFreecam };
 
 volatile bool g_free_shops = true;
 volatile bool g_shops_dirty = true;
 volatile bool g_trunk_inf;
 volatile bool g_inf_health;
 volatile bool g_inf_bananza;
+volatile bool g_inf_breath;
 volatile bool g_no_save;
 volatile bool g_disc_dupe;
 volatile bool g_menu_req;
 volatile bool g_menu_open;
+volatile bool g_fly_key = true;
+char16_t g_toast[48];
+volatile int g_toast_frames;
+
+void toast(const char16_t* a, int num = 0, const char16_t* b = u"") {
+    int n = 0;
+    while (*a && n < 40) g_toast[n++] = *a++;
+    if (num > 0) {
+        if (num >= 10) g_toast[n++] = char16_t(u'0' + num / 10);
+        g_toast[n++] = char16_t(u'0' + num % 10);
+    }
+    while (*b && n < 46) g_toast[n++] = *b++;
+    g_toast[n] = 0;
+    g_toast_frames = 90;
+}
 volatile uint64_t g_menu_edges;
 volatile uint64_t g_dupe_edges;
 volatile uint64_t g_info_edges;
 volatile uint64_t g_info_seen;
 
-struct DupeTimer { bool counting; uint32_t frames; };
+struct DupeTimer { bool counting; uint32_t frames; int start; };
 DupeTimer g_dupe;
-constexpr uint32_t kPerfectMin = 17;
-constexpr uint32_t kPerfectMax = 18;
+struct DupeStart { uint64_t button; const char16_t* name; uint32_t perfect_min, perfect_max; };
 constexpr uint32_t kDupeTimeout = 120;
-char g_verdict_pattern[256];
 
-void pulses(int n, int on, int off) {
-    int k = 0;
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < on + off && k < (int)sizeof(g_verdict_pattern) - 1; j++)
-            g_verdict_pattern[k++] = j < on ? '1' : '0';
-    g_verdict_pattern[k] = 0;
-    g_rumble_pattern = g_verdict_pattern;
-    g_rumble_step = 0;
-}
-
-void verdict_rumble(uint32_t frames) {
-    if (frames >= kPerfectMin && frames <= kPerfectMax) { pulses(3, 12, 8); return; }
-    uint32_t off = frames < kPerfectMin ? kPerfectMin - frames : frames - kPerfectMax;
-    int n = off > 5 ? 5 : static_cast<int>(off);
-    if (frames < kPerfectMin) pulses(n, 5, 9);
-    else pulses(n, 30, 12);
+void verdict_toast(uint32_t frames, const DupeStart& st) {
+    char16_t* o = g_toast;
+    auto num = [&](uint32_t v) {
+        char16_t t[6];
+        int k = 0;
+        do { t[k++] = char16_t(u'0' + v % 10); v /= 10; } while (v && k < 5);
+        while (k) *o++ = t[--k];
+    };
+    auto str = [&](const char16_t* s) { while (*s) *o++ = *s++; };
+    if (frames >= st.perfect_min && frames <= st.perfect_max) {
+        str(u"Perfect ");
+    } else {
+        uint32_t off = frames < st.perfect_min ? st.perfect_min - frames : frames - st.perfect_max;
+        num(off);
+        str(off == 1 ? u" frame " : u" frames ");
+        str(frames < st.perfect_min ? u"early " : u"late ");
+    }
+    str(st.name);
+    str(u" (");
+    num(frames);
+    str(u")");
+    *o = 0;
+    g_toast_frames = 90;
 }
 
 void run_action(int a) {
     refresh_scene_from_dk();
     bool ok = false;
     Slot& sl = g_slots[g_slot];
+    if ((a == kReset || a == kNextLayer || a == kPrevLayer || a == kResetToSaved) &&
+        (in_sinkhole() || sinkhole_name(current_stage()) || (a == kResetToSaved && sinkhole_name(sl.stage)))) {
+        toast(u"Can't do that in a sinkhole");
+        return;
+    }
     switch (a) {
     case kSave: {
         uintptr_t dk = current_dk();
@@ -917,14 +953,9 @@ void run_action(int a) {
     case kNextLayer:
     case kPrevLayer: {
         const char* st = current_stage();
-        int from, to, next;
-        if (st && sinkhole_layers(st, from, to)) {
-            next = a == kNextLayer ? to : from;
-        } else {
-            int cur = layer_of(st);
-            if (cur < 0) cur = g_last_layer;
-            next = cur < 0 ? -1 : cur + (a == kNextLayer ? 1 : -1);
-        }
+        int cur = layer_of(st);
+        if (cur < 0) cur = g_last_layer;
+        int next = cur < 0 ? -1 : cur + (a == kNextLayer ? 1 : -1);
         if (next < 0 || next >= game::kLayerCount) break;
         fly_cancel();
         ok = change_stage(game::kLayers[next]);
@@ -948,65 +979,52 @@ void run_action(int a) {
         g_restore.pos = sl.pos;
         return;
     }
-    case kFill: {
-        uintptr_t dk = current_dk();
-        if (!dk) break;
-        uintptr_t v = rd<uintptr_t>(dk + 0x50);
-        if (!in_main(v) || rd<uintptr_t>(v + 0x10) != g_main + game::kSceneInfoGetter) break;
-        uintptr_t si = rd<uintptr_t>(dk + 0x50 + 0xb8);
-        if (!si || !readable(si + 0x30, 8)) break;
-        uintptr_t holder = rd<uintptr_t>(si + 0x30);
-        if (!holder || !readable(holder + 0xe0, 8)) break;
-        reinterpret_cast<void (*)(uintptr_t)>(g_main + game::kFillBananergy)(dk);
-        ok = true;
-        break;
-    }
     case kFly:
         if (!current_dk()) break;
         g_fly_req = g_fly.on ? 2 : 1;
         return;
+    case kFlyKey:
+        g_fly_key = !g_fly_key;
+        if (!g_fly_key && g_fly.on) g_fly_req = 2;
+        return;
     case kShops:
         g_free_shops = !g_free_shops;
         g_shops_dirty = true;
-        if (g_free_shops) rumble(true);
-        else rumble_count(1);
         return;
     case kMenu:
         g_menu_req = true;
         return;
     case kDiscDupe:
         g_disc_dupe = !g_disc_dupe;
-        g_dupe = {false, 0};
-        if (g_disc_dupe) rumble(true);
-        else rumble_count(1);
+        g_dupe = {false, 0, 0};
         return;
     case kNoSave:
         g_no_save = !g_no_save;
-        if (g_no_save) rumble(true);
-        else rumble_count(1);
         return;
     case kTrunk:
         g_trunk_inf = !g_trunk_inf;
-        if (g_trunk_inf) rumble(true);
-        else rumble_count(1);
         return;
     case kHealth:
         g_inf_health = !g_inf_health;
-        if (g_inf_health) rumble(true);
-        else rumble_count(1);
         return;
     case kBananza:
         g_inf_bananza = !g_inf_bananza;
-        if (g_inf_bananza) rumble(true);
-        else rumble_count(1);
+        return;
+    case kBreath:
+        g_inf_breath = !g_inf_breath;
+        return;
+    case kFreecam:
+        g_freecam = !g_freecam;
+        if (g_freecam) g_menu_open = false;
         return;
     case kNextSlot:
     case kPrevSlot:
         g_slot = (g_slot + (a == kNextSlot ? 1 : kSlots - 1)) % kSlots;
-        rumble_count(g_slot + 1);
+        toast(u"Slot ", g_slot + 1);
         return;
     }
-    rumble(ok);
+    if (!ok) toast(u"Can't do that here");
+    else if (a == kSave) toast(u"Saved to slot ", g_slot + 1);
 }
 
 void restore_tick() {
@@ -1016,7 +1034,7 @@ void restore_tick() {
     g_restore.last_calls = calls;
     if (++g_restore.frames > 60 * 30) {
         g_restore.active = false;
-        rumble(false);
+        toast(u"Can't do that here");
         return;
     }
     uint64_t now = ticks();
@@ -1035,9 +1053,8 @@ void restore_tick() {
     if (calls - g_restore.calls_at_resume < 120) return;
     g_restore.active = false;
     uintptr_t dk = current_dk();
-    if (!dk) { rumble(false); return; }
+    if (!dk) { toast(u"Can't do that here"); return; }
     reinterpret_cast<ResetPositionFn>(g_main + game::kResetPlayerPos)(dk, &g_restore.pos);
-    rumble(true);
 }
 
 enum : uint64_t {
@@ -1046,8 +1063,8 @@ enum : uint64_t {
     kLeft = 1ull << 12, kUp = 1ull << 13, kRight = 1ull << 14, kDown = 1ull << 15,
 };
 constexpr uint64_t kModifier = kRS;
-constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kL | kZL | kZR | kLS;
-constexpr uint64_t kMenuButtons = kLeft | kUp | kRight | kDown | kA | kB;
+constexpr uint64_t kComboButtons = kLeft | kUp | kRight | kDown | kMinus | kA | kZL | kZR | kLS;
+constexpr uint64_t kMenuButtons = kLeft | kUp | kRight | kDown | kA | kB | kY;
 constexpr uint64_t kFlyButtons = kZL | kZR | kR;
 constexpr int kStateSize = 0x28;
 
@@ -1068,10 +1085,8 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
         static uint64_t s_prev_btn;
         uint64_t edges = btn & ~s_prev_btn;
         s_prev_btn = btn;
-        if (held) edges &= ~(kX | kR);
-        if (edges & (kX | kR)) __atomic_fetch_or(&g_dupe_edges, edges & (kX | kR), __ATOMIC_RELAXED);
-        g_mod_held = held;
-        rumble_tick();
+        uint64_t dupe = held ? 0 : edges & (kA | kB | kX | kY | kR);
+        if (dupe && !g_freecam && !g_menu_open) __atomic_fetch_or(&g_dupe_edges, dupe, __ATOMIC_RELAXED);
         restore_tick();
         static uint64_t s_calls, s_calls_tick;
         uint64_t now = ticks();
@@ -1079,9 +1094,35 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
         g_fly_live = now - s_calls_tick < tick_freq() / 10;
         if (g_menu_open && !held && g_fly_live && (edges & kMenuButtons))
             __atomic_fetch_or(&g_menu_edges, edges & kMenuButtons, __ATOMIC_RELAXED);
+        if (!held && g_fly_live && g_version_ok && (edges & kLS)) g_menu_req = true;
+        static bool s_tap, s_tap_spoiled;
+        static uint64_t s_tap_start;
+        if (g_fly_key && g_version_ok && g_fly_live && !held && !g_menu_open && !g_freecam) {
+            if (edges & kL) { s_tap = true; s_tap_spoiled = false; s_tap_start = now; }
+            if (s_tap && !g_fly.on && (btn & (kR | kZL))) s_tap_spoiled = true;
+            if (s_tap && !(btn & kL)) {
+                s_tap = false;
+                if (!s_tap_spoiled && now - s_tap_start < tick_freq() / 4) run_action(kFly);
+            }
+        } else {
+            s_tap = false;
+        }
         if (!held && (edges & (kLeft | kRight)) && now - g_info_seen < tick_freq() / 5)
             __atomic_fetch_or(&g_info_edges, edges & (kLeft | kRight), __ATOMIC_RELAXED);
-        if (g_fly.on && !held && g_fly_live) {
+        if (g_freecam && !held && g_fly_live && !g_menu_open) {
+            auto axis = [&](int off) {
+                float v = static_cast<float>(*reinterpret_cast<int32_t*>(base + off)) / 32767.0f;
+                return (v > 0.15f || v < -0.15f) ? v : 0.0f;
+            };
+            g_fc_lx = axis(0x10); g_fc_ly = axis(0x14);
+            g_fc_rx = axis(0x18); g_fc_ry = axis(0x1c);
+            g_fc_vert = ((btn & kZR) ? 1.0f : 0.0f) - ((btn & kZL) ? 1.0f : 0.0f);
+            g_fc_fast = (btn & kR) != 0;
+            if (edges & kB) g_fc_exit = true;
+        } else {
+            g_fc_lx = 0.0f; g_fc_ly = 0.0f; g_fc_rx = 0.0f; g_fc_ry = 0.0f; g_fc_vert = 0.0f; g_fc_fast = false;
+        }
+        if (g_fly.on && !held && g_fly_live && !g_freecam) {
             float sx = static_cast<float>(*reinterpret_cast<int32_t*>(base + 0x10)) / 32767.0f;
             float sy = static_cast<float>(*reinterpret_cast<int32_t*>(base + 0x14)) / 32767.0f;
             g_fly_lx = (sx > 0.15f || sx < -0.15f) ? sx : 0.0f;
@@ -1103,10 +1144,24 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     bool menu_live = g_menu_open && !held && g_fly_live;
     if (menu_live) menu_hold = btn & kMenuButtons;
     else menu_hold &= btn;
-    uint64_t menu_mask = (menu_live ? kMenuButtons : 0) | menu_hold;
+    uint64_t menu_mask = (menu_live ? kMenuButtons : 0) | menu_hold | (g_version_ok && g_fly_live ? kLS : 0);
     if (menu_mask)
         for (int i = 0; i < count; i++)
             *reinterpret_cast<uint64_t*>(base + i * kStateSize + 8) &= ~menu_mask;
+    bool cam_live = g_freecam && g_version_ok && g_fly_live && !g_menu_open;
+    static uint64_t s_cam_hold[5][2];
+    uint64_t& cam_hold = s_cam_hold[style][slot];
+    if (cam_live) cam_hold = btn & ~kPlus;
+    else cam_hold &= btn;
+    for (int i = 0; i < count; i++) {
+        uint8_t* st = base + i * kStateSize;
+        if (cam_live) {
+            *reinterpret_cast<uint64_t*>(st + 8) &= kPlus;
+            for (int k = 0x10; k < 0x20; k += 4) *reinterpret_cast<int32_t*>(st + k) = 0;
+        } else if (cam_hold) {
+            *reinterpret_cast<uint64_t*>(st + 8) &= ~cam_hold;
+        }
+    }
 
     static bool s_hold[5][2], s_used[5][2];
     static int s_inject[5][2];
@@ -1117,15 +1172,16 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
         }
         if (s_inject[style][slot] > 0) {
             s_inject[style][slot]--;
-            *reinterpret_cast<uint64_t*>(base + 8) |= kModifier;
+            if (!cam_live) *reinterpret_cast<uint64_t*>(base + 8) |= kModifier;
         }
         return;
     }
     if (!s_hold[style][slot]) { s_hold[style][slot] = true; s_used[style][slot] = false; }
+    uint64_t combo = kComboButtons;
     for (int i = 0; i < count; i++)
-        *reinterpret_cast<uint64_t*>(base + i * kStateSize + 8) &= ~(kComboButtons | kModifier);
+        *reinterpret_cast<uint64_t*>(base + i * kStateSize + 8) &= ~(combo | kModifier);
 
-    uint64_t pressed = btn & ~prev & kComboButtons;
+    uint64_t pressed = btn & ~prev & combo;
     if (!pressed || !g_version_ok) return;
     s_used[style][slot] = true;
     if (pressed & kLeft)  run_action(kSave);
@@ -1136,7 +1192,6 @@ void on_states(int style, void* out, int count, const uint32_t* idp) {
     if (pressed & kA)     run_action(kResetToSaved);
     if (pressed & kZR)    run_action(kNextSlot);
     if (pressed & kZL)    run_action(kPrevSlot);
-    if (pressed & kL)     run_action(kFill);
     if (pressed & kLS)    run_action(kMenu);
 }
 
@@ -1245,6 +1300,10 @@ void install() {
     patch_class_slot(game::kBootMenuVtable, 0x30, game::kLayoutMovement, reinterpret_cast<uintptr_t>(&menu_movement_hook));
     patch_class_slot(game::kNupVtable, 0x30, game::kLayoutMovement, reinterpret_cast<uintptr_t>(&nup_movement_hook));
     patch_class_slot(game::kNupVtable, 0xd0, game::kNupDecided, reinterpret_cast<uintptr_t>(&nup_decided_hook));
+    for (uintptr_t vt : game::kPoserVtables) {
+        patch_class_slot(vt, 0xd0, game::kMakeLookAtCamera, reinterpret_cast<uintptr_t>(&cam_hook));
+        patch_class_slot(vt, 0xd0, game::kMakeLookAtCameraAlt, reinterpret_cast<uintptr_t>(&cam_hook_alt));
+    }
 
     NpadFn volatile real[5] = {&sdk_npad_dual, &sdk_npad_fullkey, &sdk_npad_left, &sdk_npad_right, &sdk_npad_handheld};
     for (int i = 0; i < 5; i++) {
@@ -1252,15 +1311,6 @@ void install() {
         uintptr_t slot = g_main + game::kGotNpad[i];
         if (g_real_npad[i] && writable(slot)) write_ptr(slot, reinterpret_cast<uintptr_t>(kNpadHooks[i]));
     }
-
-    OnsrFn volatile mo = &sdk_vib_mixer_onsr;
-    OnsrFn volatile po = &sdk_vib_player_onsr;
-    g_real_mixer_onsr = mo;
-    g_real_player_onsr = po;
-    if (g_real_mixer_onsr && writable(g_main + game::kGotVibMixerOnsr))
-        write_ptr(g_main + game::kGotVibMixerOnsr, reinterpret_cast<uintptr_t>(&hook_mixer_onsr));
-    if (g_real_player_onsr && writable(g_main + game::kGotVibPlayerOnsr))
-        write_ptr(g_main + game::kGotVibPlayerOnsr, reinterpret_cast<uintptr_t>(&hook_player_onsr));
 
     uintptr_t volatile fs[6] = {
         reinterpret_cast<uintptr_t>(&sdk_fs_open), reinterpret_cast<uintptr_t>(&sdk_fs_set_size),
@@ -1406,17 +1456,69 @@ bool shops_apply(uintptr_t dk) {
 struct Trunk { uintptr_t q; int32_t count; };
 Trunk g_trunk;
 
-uintptr_t trunk_queue(uintptr_t dk) {
+uintptr_t elephant_style(uintptr_t dk, bool active) {
     uintptr_t pc = rd<uintptr_t>(dk + 0x120);
     if (!readable(pc, 0x58)) return 0;
     uintptr_t sm = rd<uintptr_t>(pc + 0x50);
-    if (!readable(sm, 0x38) || rd<int32_t>(sm + 0x1c) != 4) return 0;
+    if (!readable(sm, 0x38) || (active && rd<int32_t>(sm + 0x1c) != 4)) return 0;
     uintptr_t list = rd<uintptr_t>(sm + 0x30);
     if (!readable(list, 8)) return 0;
     uintptr_t styles = rd<uintptr_t>(list);
     if (!readable(styles + 4 * 8, 8)) return 0;
     uintptr_t es = rd<uintptr_t>(styles + 4 * 8);
     if (!readable(es, 0x38) || rd<uintptr_t>(es) != g_main + game::kElephantStyleVtable) return 0;
+    return es;
+}
+
+uintptr_t breath_limit(uintptr_t dk, int level = -1) {
+    uintptr_t es = elephant_style(dk, false);
+    if (!es) return 0;
+    uintptr_t prm = rd<uintptr_t>(es + 0x30);
+    if (!readable(prm, 0x18)) return 0;
+    uintptr_t owner = rd<uintptr_t>(prm + 0x8);
+    if (!readable(owner, 0x58) || !in_main(rd<uintptr_t>(owner + 0x50))) return 0;
+    if (level < 0) {
+        int32_t id = game::kBreathSkill;
+        level = reinterpret_cast<int (*)(uintptr_t, int32_t*)>(g_main + game::kSkillLevel)(owner + 0x50, &id);
+    }
+    if (level < 0 || level > 9) return 0;
+    uintptr_t obj = reinterpret_cast<uintptr_t (*)(uintptr_t, int)>(g_main + game::kElephantLevelParams)(prm, level);
+    if (!readable(obj, 0x88)) return 0;
+    uintptr_t v = reinterpret_cast<uintptr_t (*)(uintptr_t)>(g_main + game::kParamInt)(obj);
+    return writable(v) ? v : 0;
+}
+
+constexpr int32_t kEndlessBreath = 1000000;
+struct Breath { uintptr_t p; int32_t orig; };
+Breath g_breath;
+
+void breath_tick(uintptr_t dk) {
+    static int s_frames;
+    if (!g_inf_breath && !g_breath.p) return;
+    if (++s_frames < 15) return;
+    s_frames = 0;
+    uintptr_t p = breath_limit(dk);
+    if (g_breath.p && (!g_inf_breath || (p && p != g_breath.p))) {
+        for (int lv = 0; lv < 3; lv++)
+            if (breath_limit(dk, lv) == g_breath.p) {
+                *reinterpret_cast<volatile int32_t*>(g_breath.p) = g_breath.orig;
+                break;
+            }
+        g_breath.p = 0;
+    }
+    if (!g_inf_breath || !p) return;
+    int32_t cur = rd<int32_t>(p);
+    if (p != g_breath.p) {
+        if (cur == kEndlessBreath || cur <= 0) return;
+        g_breath.p = p;
+        g_breath.orig = cur;
+    }
+    if (cur != kEndlessBreath) *reinterpret_cast<volatile int32_t*>(p) = kEndlessBreath;
+}
+
+uintptr_t trunk_queue(uintptr_t dk) {
+    uintptr_t es = elephant_style(dk, true);
+    if (!es) return 0;
     uintptr_t q = rd<uintptr_t>(es + 0x28);
     if (!readable(q, 0x38)) return 0;
     int32_t cap = rd<int32_t>(q + 0x8), head = rd<int32_t>(q + 0xc), count = rd<int32_t>(q + 0x10);
@@ -1481,36 +1583,114 @@ void shops_tick(uintptr_t dk) {
 }
 
 namespace {
-void disc_dupe_tick() {
+const DupeStart kDupeStarts[] = {
+    {kX, u"X", 17, 18},
+    {kY, u"Y", 12, 13},
+    {kB, u"B", 16, 17},
+    {kA, u"A", 16, 17},
+};
+
+void disc_dupe_tick() {			//Dupe Assist made by Wolfram
     uint64_t p = __atomic_exchange_n(&g_dupe_edges, 0, __ATOMIC_RELAXED);
     if (!g_disc_dupe) return;
     if (!g_dupe.counting) {
-        if (p & kX) g_dupe = {true, 0};
+        for (int i = 0; i < int(sizeof(kDupeStarts) / sizeof(kDupeStarts[0])); i++)
+            if (p & kDupeStarts[i].button) { g_dupe = {true, 0, i}; break; }
         return;
     }
-    if (p & kX) { g_dupe.frames = 0; return; }
+    const DupeStart& st = kDupeStarts[g_dupe.start];
+    if (p & st.button) { g_dupe.frames = 0; return; }
     g_dupe.frames++;
     if (p & kR) {
-        verdict_rumble(g_dupe.frames);
-        g_dupe = {false, 0};
+        verdict_toast(g_dupe.frames, st);
+        g_dupe = {false, 0, 0};
     } else if (g_dupe.frames >= kDupeTimeout) {
-        g_dupe = {false, 0};
+        g_dupe = {false, 0, 0};
     }
 }
 }
 
 namespace {
-struct MenuItem { const char16_t* name; Action act; volatile bool* on; };
+struct MenuItem { const char16_t* name; Action act; volatile bool* on; int8_t skill; int8_t max; };
+constexpr Action kNoAction = kMenu;
 const MenuItem kMenuItems[] = {
-    {u"Levitate", kFly, &g_fly.on},
-    {u"Infinite Health", kHealth, &g_inf_health},
-    {u"Infinite Bananza", kBananza, &g_inf_bananza},
-    {u"Free Shops", kShops, &g_free_shops},
-    {u"Infinite Trunk", kTrunk, &g_trunk_inf},
-    {u"No Autosaving", kNoSave, &g_no_save},
-    {u"Disc Dupe Trainer", kDiscDupe, &g_disc_dupe},
+    {u"Health", kHealth, &g_inf_health, -1, 0},
+    {u"Bananza", kBananza, &g_inf_bananza, -1, 0},
+    {u"Infinite trunk", kTrunk, &g_trunk_inf, -1, 0},
+    {u"Infinite breath", kBreath, &g_inf_breath, -1, 0},
+    {u"Levitate (tap L)", kFlyKey, &g_fly_key, -1, 0},
+    {u"Disc dupe trainer", kDiscDupe, &g_disc_dupe, -1, 0},
+    {u"Free shops", kShops, &g_free_shops, -1, 0},
+    {u"No saving", kNoSave, &g_no_save, -1, 0},
+    {u"Freecam", kFreecam, &g_freecam, -1, 0},
+
+    {u"Health", kNoAction, nullptr, 1, 7},
+    {u"Apple Juice", kNoAction, nullptr, 2, 4},
+    {u"Melon Juice", kNoAction, nullptr, 9, 4},
+    {u"Bananergy", kNoAction, nullptr, 7, 4},
+    {u"Drumbeat", kNoAction, nullptr, 8, 3},
+    {u"Punch Power", kNoAction, nullptr, 3, 4},
+    {u"Better Collecting", kNoAction, nullptr, 10, 3},
+    {u"Better Sonar", kNoAction, nullptr, 11, 3},
+    {u"Charge Slap", kNoAction, nullptr, 6, 1},
+    {u"Spin Jump", kNoAction, nullptr, 4, 1},
+
+    {u"Jump Shot", kNoAction, nullptr, 5, 1},
+    {u"Better Turf Surfing", kNoAction, nullptr, 12, 1},
+    {u"Surf Surf", kNoAction, nullptr, 13, 1},
+
+    {u"Charge Punch", kNoAction, nullptr, 14, 2},
+    {u"Fast Charge", kNoAction, nullptr, 15, 3},
+    {u"Kong Armor", kNoAction, nullptr, 16, 1},
+    {u"Golden Punch", kNoAction, nullptr, 17, 1},
+
+    {u"Brake Blast", kNoAction, nullptr, 18, 2},
+    {u"Charge Dash", kNoAction, nullptr, 19, 2},
+    {u"Spin Slam", kNoAction, nullptr, 20, 1},
+    {u"Spin Shot", kNoAction, nullptr, 21, 1},
+    {u"Golden Dash", kNoAction, nullptr, 22, 1},
+
+    {u"Glide", kNoAction, nullptr, 23, 2},
+    {u"Better Flutter", kNoAction, nullptr, 24, 1},
+    {u"Egg Bomb", kNoAction, nullptr, 25, 3},
+    {u"Golden Egg Bomb", kNoAction, nullptr, 26, 1},
+
+    {u"Trunk Room", kNoAction, nullptr, 27, 1},
+    {u"Better Inhaling", kNoAction, nullptr, 29, 2},
+    {u"Stronger Lungs", kNoAction, nullptr, 28, 2},
+    {u"Quick Storage", kNoAction, nullptr, 30, 1},
+    {u"Golden Vacuum", kNoAction, nullptr, 31, 1},
+
+    {u"Jump Burst", kNoAction, nullptr, 32, 1},
+    {u"Better Glare", kNoAction, nullptr, 33, 3},
+    {u"Better Charge Jump", kNoAction, nullptr, 34, 1},
+    {u"Meteor Punch", kNoAction, nullptr, 35, 1},
+    {u"Golden Jump", kNoAction, nullptr, 36, 1},
 };
 constexpr int kMenuCount = sizeof(kMenuItems) / sizeof(kMenuItems[0]);
+struct MenuPage { const char16_t* title; int first; int count; };
+const MenuPage kMenuPages[] = {
+    {u"Infinite", 0, 2},
+    {u"Elephant", 2, 2},
+    {u"Practice", 4, 2},
+    {u"Game", 6, 2},
+    {u"Camera", 8, 1},
+    {u"DK skills", 9, 10},
+    {u"Chunk skills", 19, 3},
+    {u"Kong skills", 22, 4},
+    {u"Zebra skills", 26, 5},
+    {u"Ostrich skills", 31, 4},
+    {u"Elephant skills", 35, 5},
+    {u"Snake skills", 40, 5},
+};
+constexpr int kMenuWindow = 3;
+constexpr int kPageCount = sizeof(kMenuPages) / sizeof(kMenuPages[0]);
+
+int page_of(int item) {
+    for (int i = 0; i < kPageCount; i++)
+        if (item < kMenuPages[i].first + kMenuPages[i].count) return i;
+    return kPageCount - 1;
+}
 constexpr int kMenuText = 256;
 
 struct Menu {
@@ -1522,6 +1702,34 @@ struct Menu {
     int len;
 };
 Menu g_menu;
+uintptr_t g_menu_dk;
+
+int skill_level(uintptr_t dk, int id) {
+    int32_t v = id;
+    return reinterpret_cast<int (*)(uintptr_t, int32_t*)>(g_main + game::kSkillLevel)(dk + 0x50, &v);
+}
+
+bool skill_set(uintptr_t dk, int id, int level) {
+    uintptr_t iface = dk + 0x50;
+    uintptr_t vt = rd<uintptr_t>(iface);
+    if (!readable(vt + 0x10, 8)) return false;
+    uintptr_t fn = rd<uintptr_t>(vt + 0x10);
+    if (!in_main(fn)) return false;
+    uintptr_t mgr = reinterpret_cast<uintptr_t (*)(uintptr_t)>(fn)(iface);
+    if (!readable(mgr, 0x218) || rd<uint8_t>(mgr + 0x210)) return false;
+    uintptr_t gdm = rd<uintptr_t>(mgr + 0x8);
+    if (!readable(gdm, 0x168)) return false;
+    reinterpret_cast<void (*)(uintptr_t, int32_t, uint32_t, int32_t)>(g_main + game::kSetIntArray)(gdm, level, game::kSkillHash, id);
+    *reinterpret_cast<volatile uint8_t*>(mgr + 0x10) = 1;
+    return true;
+}
+
+void skill_step(uintptr_t dk, const MenuItem& it, int dir) {
+    int lv = skill_level(dk, it.skill);
+    if (lv < 0 || lv > it.max) lv = 0;
+    lv = (lv + dir + it.max + 1) % (it.max + 1);
+    skill_set(dk, it.skill, lv);
+}
 
 uintptr_t hint_pane(uintptr_t dk) {
     uintptr_t si = rd<uintptr_t>(dk + 0x108);
@@ -1569,21 +1777,56 @@ void put(const char16_t* s) {
     while (*s && g_menu.len < kMenuText - 1) g_menu.text[g_menu.len++] = *s++;
 }
 
-void menu_build(int room) {
-    const MenuItem& it = kMenuItems[g_menu.cursor];
-    char16_t num[3] = {char16_t(u'1' + g_menu.cursor), 0, 0};
-    char16_t total[3] = {char16_t(u'0' + kMenuCount), 0, 0};
-    g_menu.len = 0;
-    put(u"Practone ");
-    put(num);
-    put(u"/");
-    put(total);
-    put(u"\n");
+void put_num(int v) {
+    char16_t t[8];
+    int k = 0;
+    if (v < 0) v = 0;
+    do { t[k++] = char16_t(u'0' + v % 10); v /= 10; } while (v && k < 7);
+    char16_t out[8];
+    for (int i = 0; i < k; i++) out[i] = t[k - 1 - i];
+    out[k] = 0;
+    put(out);
+}
+
+void put_item(int i) {
+    const MenuItem& it = kMenuItems[i];
+    put(i == g_menu.cursor ? u"\n> " : u"\n  ");
     put(it.name);
-    put(*it.on ? u": On" : u": Off");
-    int keep = g_menu.len;
-    put(u"\nA: toggle   B: close");
-    if (g_menu.len > room) g_menu.len = keep;
+    if (it.skill < 0) {
+        put(*it.on ? u": On" : u": Off");
+        return;
+    }
+    put(u": Lv ");
+    put_num(skill_level(g_menu_dk, it.skill));
+    put(u"/");
+    put_num(it.max);
+}
+
+void menu_build(int room) {
+    int pg = page_of(g_menu.cursor);
+    const MenuPage& page = kMenuPages[pg];
+    int show = page.count < kMenuWindow ? page.count : kMenuWindow;
+    if (kMenuItems[page.first].skill >= 0) show = 1;
+    for (; show >= 1; show--) {
+        int first = g_menu.cursor - (show - 1) / 2;
+        if (first > page.first + page.count - show) first = page.first + page.count - show;
+        if (first < page.first) first = page.first;
+        g_menu.len = 0;
+        put(page.title);
+        put(u"  ");
+        put_num(pg + 1);
+        put(u"/");
+        put_num(kPageCount);
+        for (int i = first; i < first + show; i++) put_item(i);
+        if (g_menu.len <= room) break;
+    }
+    if (g_menu.len > room) g_menu.len = room > 0 ? room : 0;
+    g_menu.text[g_menu.len] = 0;
+}
+
+void toast_build(int room) {
+    g_menu.len = 0;
+    put(g_toast);
     if (g_menu.len > room) g_menu.len = room > 0 ? room : 0;
     g_menu.text[g_menu.len] = 0;
 }
@@ -1597,26 +1840,32 @@ bool menu_shown(uintptr_t p) {
     return true;
 }
 
-void menu_close() {
+void hud_restore() {
     uintptr_t p = g_menu.pane;
     if (p && readable(p, 0x118) && menu_shown(p)) {
         g_menu.saved[g_menu.saved_len] = 0;
         text_set(p, g_menu.saved);
     }
     g_menu.pane = 0;
-    g_menu_open = false;
 }
 
 void menu_tick(uintptr_t dk) {
     bool req = g_menu_req;
     g_menu_req = false;
     uint64_t e = __atomic_exchange_n(&g_menu_edges, 0, __ATOMIC_RELAXED);
-    if (req && g_menu_open) { menu_close(); return; }
-    if (!req && !g_menu_open) return;
+    if (req) {
+        g_menu_open = !g_menu_open;
+        if (g_menu_open) { g_toast_frames = 0; e = 0; }
+    }
+    if (g_menu_open && (e & kB)) { g_menu_open = false; e = 0; }
+    if (!g_menu_open && g_toast_frames <= 0) {
+        if (g_menu.pane) hud_restore();
+        return;
+    }
     uintptr_t p = hint_pane(dk);
     if (!p) {
-        if (req) rumble(false);
         g_menu_open = false;
+        g_toast_frames = 0;
         g_menu.pane = 0;
         return;
     }
@@ -1627,25 +1876,39 @@ void menu_tick(uintptr_t dk) {
         for (int i = 0; i < n; i++) g_menu.saved[i] = rd<char16_t>(buf + i * 2);
         g_menu.saved_len = n;
         g_menu.pane = p;
-        g_menu_open = true;
     }
-    if (e & kB) { menu_close(); return; }
-    if (e & (kUp | kLeft)) g_menu.cursor = (g_menu.cursor + kMenuCount - 1) % kMenuCount;
-    if (e & (kDown | kRight)) g_menu.cursor = (g_menu.cursor + 1) % kMenuCount;
-    if (e & kA) run_action(kMenuItems[g_menu.cursor].act);
-    menu_build(text_room(p));
+    if (g_menu_open) {
+        int pg = page_of(g_menu.cursor);
+        if (e & kUp) g_menu.cursor = (g_menu.cursor + kMenuCount - 1) % kMenuCount;
+        if (e & kDown) g_menu.cursor = (g_menu.cursor + 1) % kMenuCount;
+        if (e & kLeft) g_menu.cursor = kMenuPages[(pg + kPageCount - 1) % kPageCount].first;
+        if (e & kRight) g_menu.cursor = kMenuPages[(pg + 1) % kPageCount].first;
+        const MenuItem& it = kMenuItems[g_menu.cursor];
+        g_menu_dk = dk;
+        if (it.skill >= 0) {
+            if (e & kA) skill_step(dk, it, 1);
+            if (e & kY) skill_step(dk, it, -1);
+        } else if (e & kA) {
+            run_action(it.act);
+            if (!g_menu_open) { hud_restore(); return; }
+        }
+        menu_build(text_room(p));
+    } else {
+        g_toast_frames = g_toast_frames - 1;
+        toast_build(text_room(p));
+    }
     *reinterpret_cast<volatile uint8_t*>(p + 0x58) |= 1;
     if (!menu_shown(p)) text_set(p, g_menu.text);
 }
 }
 
 namespace {
-#define PRACTONE_VERSION u"0.3"
+#define PRACTONE_VERSION u"0.3.1"
 
 struct InfoPage { const char16_t* box[3]; };
 const InfoPage kInfoPages[] = {
     {{u"practone " PRACTONE_VERSION u"\nSpeedrun practice mod",
-      u"Hold R3 and press L3 while\nplaying to open the mod menu.",
+      u"Press L3 while playing\nto open the mod menu.",
       u"Made for Donkey Kong Bananza 3.2.0"}},
     {{u"Made by B-Frawg\nTested by GD Husky",
       u"README help from TrulyOmega\nContribution Guidelines by Crazy Dog",
@@ -1868,12 +2131,102 @@ void layer_watch() {
     layer_of(current_stage());
 }
 
+struct Freecam { bool init; uintptr_t dk; Vec3 pos; Vec3 dir; float dist; };
+Freecam g_cam;
+constexpr float kCamMove = 0.3f;
+constexpr float kCamTurn = 0.045f;
+
+void small_sincos(float a, float& s, float& c) {
+    float a2 = a * a;
+    s = a * (1.0f - a2 / 6.0f + a2 * a2 / 120.0f);
+    c = 1.0f - a2 / 2.0f + a2 * a2 / 24.0f;
+}
+
+void freecam_tick(uintptr_t dk) {
+    if (g_fc_exit) { g_fc_exit = false; g_freecam = false; }
+    if (!g_freecam) { g_cam.init = false; return; }
+    if (g_cam.init && g_cam.dk != dk) g_cam.init = false;
+    if (!g_cam.init || g_menu_open) return;
+    float hx = g_cam.dir.x, hz = g_cam.dir.z;
+    float c = fsqrt(hx * hx + hz * hz);
+    float s = g_cam.dir.y;
+    if (c > 0.0001f) { hx /= c; hz /= c; } else { hx = 0.0f; hz = 1.0f; }
+    float rx = g_fc_rx, ry = g_fc_ry;
+    if (rx != 0.0f) {
+        float sa, ca;
+        small_sincos(rx * kCamTurn, sa, ca);
+        float nx = hx * ca - hz * sa, nz = hz * ca + hx * sa;
+        float n = fsqrt(nx * nx + nz * nz);
+        if (n > 0.0001f) { hx = nx / n; hz = nz / n; }
+    }
+    if (ry != 0.0f) {
+        float sb, cb;
+        small_sincos(ry * kCamTurn * 0.8f, sb, cb);
+        float s2 = s * cb + c * sb;
+        if (s2 > 0.97f) s2 = 0.97f;
+        if (s2 < -0.97f) s2 = -0.97f;
+        s = s2;
+        c = fsqrt(1.0f - s * s);
+    }
+    g_cam.dir = {hx * c, s, hz * c};
+    float speed = kCamMove * (g_fc_fast ? 4.0f : 1.0f);
+    float lx = g_fc_lx * speed, ly = g_fc_ly * speed;
+    g_cam.pos.x += g_cam.dir.x * ly - hz * lx;
+    g_cam.pos.y += g_cam.dir.y * ly + g_fc_vert * speed;
+    g_cam.pos.z += g_cam.dir.z * ly + hx * lx;
+}
+
+bool snapshot_mode(uintptr_t poser) {
+    uintptr_t a = rd<uintptr_t>(poser + 0xb0);
+    if (!readable(a, 0x68)) return false;
+    uintptr_t b = rd<uintptr_t>(a + 0x60);
+    return readable(b, 0x10) && rd<uint8_t>(b + 0xb);
+}
+
+void freecam_apply(uintptr_t poser, uintptr_t cam) {
+    if (!g_freecam || !readable(cam, 0x90) || snapshot_mode(poser)) return;
+    auto* f = reinterpret_cast<float*>(cam);
+    if (!g_cam.init) {
+        Vec3 p = {f[0x38 / 4], f[0x3c / 4], f[0x40 / 4]};
+        float dx = f[0x44 / 4] - p.x, dy = f[0x48 / 4] - p.y, dz = f[0x4c / 4] - p.z;
+        float len = fsqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 0.001f) { dx = 0.0f; dy = 0.0f; dz = 1.0f; len = 10.0f; }
+        else { dx /= len; dy /= len; dz /= len; }
+        if (dy > 0.97f) dy = 0.97f;
+        if (dy < -0.97f) dy = -0.97f;
+        g_cam.pos = p;
+        g_cam.dir = {dx, dy, dz};
+        g_cam.dist = len < 1.0f ? 1.0f : (len > 50.0f ? 50.0f : len);
+        g_cam.dk = g_dk_seen;
+        g_cam.init = true;
+    }
+    Vec3 at = {g_cam.pos.x + g_cam.dir.x * g_cam.dist, g_cam.pos.y + g_cam.dir.y * g_cam.dist,
+               g_cam.pos.z + g_cam.dir.z * g_cam.dist};
+    f[0x38 / 4] = g_cam.pos.x; f[0x3c / 4] = g_cam.pos.y; f[0x40 / 4] = g_cam.pos.z;
+    f[0x44 / 4] = at.x; f[0x48 / 4] = at.y; f[0x4c / 4] = at.z;
+    f[0x50 / 4] = 0.0f; f[0x54 / 4] = 1.0f; f[0x58 / 4] = 0.0f;
+    auto* d = reinterpret_cast<double*>(cam + 0x60);
+    d[0] = g_cam.pos.x; d[1] = g_cam.pos.y; d[2] = g_cam.pos.z;
+    d[3] = at.x; d[4] = at.y; d[5] = at.z;
+}
+
+extern "C" HIDDEN void cam_hook(uintptr_t poser, uintptr_t cam) {
+    reinterpret_cast<void (*)(uintptr_t, uintptr_t)>(g_main + game::kMakeLookAtCamera)(poser, cam);
+    if (g_version_ok) freecam_apply(poser, cam);
+}
+
+extern "C" HIDDEN void cam_hook_alt(uintptr_t poser, uintptr_t cam) {
+    reinterpret_cast<void (*)(uintptr_t, uintptr_t)>(g_main + game::kMakeLookAtCameraAlt)(poser, cam);
+    if (g_version_ok) freecam_apply(poser, cam);
+}
+
 extern "C" HIDDEN void dk_movement_hook(uintptr_t self) {
+    if (g_version_ok && is_dk(self)) freecam_tick(self);
     if (g_version_ok && is_dk(self)) layer_watch();
     if (g_version_ok && is_dk(self) && readable(self, 0x110)) menu_tick(self);
     if (g_version_ok && is_dk(self)) disc_dupe_tick();
     if (g_version_ok) { shops_tick(self); trunk_tick(self); }
-    if (g_version_ok && is_dk(self)) { health_tick(self); bananza_tick(self); }
+    if (g_version_ok && is_dk(self)) { health_tick(self); bananza_tick(self); breath_tick(self); }
     if (g_version_ok && fly_tick(self)) return;
     reinterpret_cast<void (*)(uintptr_t)>(g_dk_orig_58)(self);
     if (g_version_ok && is_dk(self)) bananza_timer_tick(self);

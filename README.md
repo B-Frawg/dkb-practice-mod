@@ -54,12 +54,12 @@ The game doesn't see the D-pad, A or B while the menu is open.
 | Option | What it does |
 | --- | --- |
 | Levitate | While it's on, DK floats, goes through walls and can't be hit; turning it off drops him from there |
-| Infinite health | While it's on, DK's health refills right after he takes damage |
+| Infinite Health | While it's on, DK's health refills right after he takes damage |
 | Infinite Bananza | While it's on, Bananergy stays full and the bar next to DK during a Bananza stays full too, so a Bananza never runs out |
-| Free shops | Starts on. While it's on, everything in Stuff Shops and Style Shops costs 0. Things you buy stay bought after you turn it off |
-| Infinite trunk | While it's on, chunks the Elephant Bananza fires go straight back into its trunk, so once it has sucked something up it never runs out |
-| No saving | While it's on, autosaves don't get written to your save. Quit with it on and you go back to your last save from before you turned it on. Turn it off and the next autosave saves normally |
-| Disc dupe trainer | While it's on, press X then R: three medium buzzes = Perfect (17-18 frames apart), quick taps = early, long buzzes = late (one per frame off, up to 5). X again restarts the count; no R within 2 seconds cancels it |
+| Free Shops | Defaulted on. While it's on, everything in Stuff Shops and Style Shops costs 0. Things you buy stay bought after you turn it off |
+| Infinite Trunk | While it's on, chunks the Elephant Bananza fires go straight back into its trunk, so once it has sucked something up it never runs out |
+| No Autosaving | While it's on, autosaves don't get written to your save. Quit with it on and you go back to your last save from before you turned it on. Turn it off and the next autosave saves normally |
+| Disc Dupe Trainer | While it's on, press X then R: three medium buzzes = Perfect (17-18 frames apart), quick taps = early, long buzzes = late (one per frame off, up to 5). X again restarts the count; no R within 2 seconds cancels it |
 
 ## Mod Info
 "DLC Info" in the pause menu is now "Mod Info". It shows the mod's version, credits and links. Use D-pad Left / Right to flip through the pages.
